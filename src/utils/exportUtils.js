@@ -30,7 +30,7 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
     if (!element) throw new Error('Element not found');
 
     // Dynamic import to reduce bundle size
-    const html2pdf = (await import('html2pdf.js')).default;
+    const html2pdf = (await import('html2pdf')).default;
     const opt = {
       margin: 10,
       filename: filename,
