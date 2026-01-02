@@ -1,18 +1,56 @@
 /**
  * Gemini API Integration for AI-powered insights
+ * Includes rate limiting, retry logic, and graceful fallback on quota exceeded
  */
 
 const API_KEY = process.env.REACT_APP_GEMINI_API_KEY;
 const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
 
-export const generateInsights = async (stats) => {
+// Rate limiting state
+let lastRequestTime = 0;
+let quotaExceededUntil = 0;
+const MIN_REQUEST_INTERVAL = 1000; // 1 second between requests
+
+const isQuotaExceeded = () => {
+  return Date.now() < quotaExceededUntil;
+};
+
+const waitForRateLimit = async () => {
+  const timeSinceLastRequest = Date.now() - lastRequestTime;
+  if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
+    await new Promise(resolve =>
+      setTimeout(resolve, MIN_REQUEST_INTERVAL - timeSinceLastRequest)
+    );
+  }
+};
+
+const parseRetryAfter = (errorMessage) => {
+  const match = errorMessage.match(/retry in ([0-9.]+)s/i);
+  if (match) {
+    return parseInt(match[1]) * 1000 + 1000; // Add 1s buffer
+  }
+  return 60000; // Default 1 minute
+};
+
+export const generateInsights = async (stats, retryCount = 0) => {
+  // Check if quota is still exceeded
+  if (isQuotaExceeded()) {
+    console.warn('Gemini API quota exceeded. Using fallback insights.');
+    return getFallbackInsights(stats);
+  }
+
   if (!API_KEY) {
-    throw new Error('Gemini API key not configured. Check your .env.local file.');
+    console.warn('Gemini API key not configured. Using fallback insights.');
+    return getFallbackInsights(stats);
   }
 
   const prompt = createPrompt(stats);
 
   try {
+    // Wait for rate limit
+    await waitForRateLimit();
+    lastRequestTime = Date.now();
+
     const response = await fetch(`${API_URL}?key=${API_KEY}`, {
       method: 'POST',
       headers: {
@@ -33,7 +71,26 @@ export const generateInsights = async (stats) => {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.error?.message || 'API error');
+      const errorMessage = error.error?.message || `HTTP ${response.status}`;
+
+      // Handle quota exceeded
+      if (response.status === 429 || errorMessage.includes('quota')) {
+        const waitTime = parseRetryAfter(errorMessage);
+        quotaExceededUntil = Date.now() + waitTime;
+        console.warn(
+          `Gemini API quota exceeded. Fallback mode for ${(waitTime / 1000).toFixed(1)}s`
+        );
+        return getFallbackInsights(stats);
+      }
+
+      // Retry on other errors (max 2 retries)
+      if (retryCount < 2) {
+        console.warn(`API error, retrying... (${retryCount + 1}/2)`);
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        return generateInsights(stats, retryCount + 1);
+      }
+
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();
@@ -41,7 +98,7 @@ export const generateInsights = async (stats) => {
 
     return parseInsights(content);
   } catch (error) {
-    console.error('Gemini API error:', error);
+    console.warn('Gemini API error, using fallback insights:', error.message);
     return getFallbackInsights(stats);
   }
 };
