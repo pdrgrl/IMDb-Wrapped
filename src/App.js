@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import CSVUpload from './components/CSVUpload';
 import WrappedReport from './components/WrappedReport';
 import LoadingScreen from './components/LoadingScreen';
@@ -13,19 +13,14 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    if (data) {
-      processData();
-    }
-  }, [data]);
-
-  const processData = async () => {
+  // Use useCallback to memoize processData and fix dependency warning
+  const processData = useCallback(async (movieData) => {
     setLoading(true);
     setError(null);
 
     try {
       // Calculate statistics
-      const calculatedStats = calculateStats(data);
+      const calculatedStats = calculateStats(movieData);
       setStats(calculatedStats);
 
       // Generate AI insights
@@ -41,7 +36,13 @@ function App() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (data) {
+      processData(data);
+    }
+  }, [data, processData]);
 
   return (
     <div className="app">
