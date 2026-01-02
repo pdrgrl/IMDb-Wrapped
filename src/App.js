@@ -6,6 +6,21 @@ import { calculateStats } from './utils/statsEngine';
 import { generateInsights } from './utils/geminiAPI';
 import './App.css';
 
+// Suppress React DevTools shimming warning
+if (typeof window !== 'undefined') {
+  const originalWarn = console.warn;
+  const warnFilter = (message, ...args) => {
+    if (
+      typeof message === 'string' &&
+      message.includes('__REACT_DEVTOOLS_GLOBAL_HOOK__')
+    ) {
+      return; // Suppress this specific warning
+    }
+    originalWarn(message, ...args);
+  };
+  console.warn = warnFilter;
+}
+
 function App() {
   const [data, setData] = useState(null);
   const [stats, setStats] = useState(null);
@@ -23,13 +38,13 @@ function App() {
       const calculatedStats = calculateStats(movieData);
       setStats(calculatedStats);
 
-      // Generate AI insights
+      // Generate AI insights (with graceful fallback on API errors)
       try {
         const aiInsights = await generateInsights(calculatedStats);
-        setInsights(aiInsights);
+        setInsights(aiInsights || []);
       } catch (apiError) {
-        console.warn('API insights failed, using defaults');
-        setInsights([]);
+        console.warn('API insights unavailable:', apiError.message);
+        setInsights([]); // Empty array will use fallback display
       }
     } catch (err) {
       setError(err.message);
