@@ -1,0 +1,127 @@
+.chart-container {
+  background: rgba(255, 215, 0, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.chart-title {
+  color: #ffd700;
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.rating-chart {
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: flex-end;
+  min-height: 200px;
+}
+
+.bar-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+.genre-name {
+  color: #ffffff;
+  font-weight: 500;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-value,
+.count-label,
+.rating-label {
+  color: #ffd700;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.bar-background {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  overflow: hidden;
+  height: 24px;
+}
+
+.bar-background.vertical {
+  height: 150px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar-fill {
+  background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%);
+  height: 100%;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.bar-background.vertical .bar-fill {
+  width: 100%;
+  height: auto;
+}
+
+.rating-label {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.count-label {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+.no-data {
+  color: #b8b8b8;
+  text-align: center;
+  padding: 20px;
+}
+
+@keyframes fillBar {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .chart-container {
+    padding: 15px;
+  }
+
+  .chart-title {
+    font-size: 1.1rem;
+  }
+
+  .rating-chart {
+    min-height: 150px;
+  }
+
+  .bar-background.vertical {
+    height: 100px;
+  }
+}
