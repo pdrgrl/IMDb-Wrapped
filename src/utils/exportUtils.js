@@ -1,5 +1,6 @@
 /**
  * Export utilities for PDF and image generation
+ * Uses html2canvas + jsPDF (already in dependencies)
  */
 
 export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') => {
@@ -12,6 +13,7 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
     const canvas = await html2canvas(element, {
       backgroundColor: '#1a1a1a',
       scale: 2,
+      logging: false,
     });
 
     const link = document.createElement('a');
@@ -29,17 +31,41 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
     const element = document.getElementById(elementId);
     if (!element) throw new Error('Element not found');
 
-    // Dynamic import to reduce bundle size
-    const html2pdf = (await import('html2pdf')).default;
-    const opt = {
-      margin: 10,
-      filename: filename,
-      image: { type: 'png', quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' },
-    };
+    // Import both dependencies
+    const html2canvas = (await import('html2canvas')).default;
+    const jsPDF = (await import('jspdf')).jsPDF;
 
-    html2pdf().set(opt).from(element).save();
+    // Step 1: Convert element to canvas
+    const canvas = await html2canvas(element, {
+      backgroundColor: '#1a1a1a',
+      scale: 2,
+      logging: false,
+    });
+
+    // Step 2: Get canvas dimensions
+    const imgData = canvas.toDataURL('image/png');
+    const imgWidth = 210; // A4 width in mm
+    const pageHeight = 295; // A4 height in mm
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    let heightLeft = imgHeight;
+
+    // Step 3: Create PDF
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    let position = 0;
+
+    // Step 4: Add image pages
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+
+    while (heightLeft >= 0) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+
+    // Step 5: Save
+    pdf.save(filename);
   } catch (error) {
     console.error('PDF export error:', error);
     throw error;
