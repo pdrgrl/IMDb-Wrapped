@@ -1,1 +1,75 @@
-import React, { useState } from 'react';\nimport './App.css';\nimport CSVUpload from './components/CSVUpload';\nimport WrappedReport from './components/WrappedReport';\n\nfunction App() {\n  const [data, setData] = useState(null);\n  const [year, setYear] = useState(new Date().getFullYear() - 1);\n\n  const handleDataParsed = (parsedData, detectedYear) => {\n    setData(parsedData);\n    setYear(detectedYear);\n  };\n\n  const handleReset = () => {\n    setData(null);\n  };\n\n  return (\n    <div className=\"App\">\n      {!data ? (\n        <CSVUpload onDataParsed={handleDataParsed} />\n      ) : (\n        <WrappedReport data={data} year={year} onReset={handleReset} />\n      )}\n    </div>\n  );\n}\n\nexport default App;\n
+import React, { useState, useEffect } from 'react';
+import CSVUpload from './components/CSVUpload';
+import WrappedReport from './components/WrappedReport';
+import LoadingScreen from './components/LoadingScreen';
+import { calculateStats } from './utils/statsEngine';
+import { generateInsights } from './utils/geminiAPI';
+import './App.css';
+
+function App() {
+  const [data, setData] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [insights, setInsights] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (data) {
+      processData();
+    }
+  }, [data]);
+
+  const processData = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      // Calculate statistics
+      const calculatedStats = calculateStats(data);
+      setStats(calculatedStats);
+
+      // Generate AI insights
+      try {
+        const aiInsights = await generateInsights(calculatedStats);
+        setInsights(aiInsights);
+      } catch (apiError) {
+        console.warn('API insights failed, using defaults');
+        setInsights([]);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="app">
+      {loading && <LoadingScreen />}
+
+      <div className="app-container">
+        <div className="app-header">
+          <h1>🎬 IMDb Wrapped 2025</h1>
+          <p>Discover your movie-watching journey</p>
+        </div>
+
+        <div className="app-content">
+          {!data ? (
+            <CSVUpload onDataLoaded={setData} isLoading={loading} />
+          ) : (
+            <>
+              {error && (
+                <div className="error-alert">
+                  <strong>Error:</strong> {error}
+                </div>
+              )}
+              {stats && <WrappedReport stats={stats} insights={insights} />}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default App;
