@@ -12,6 +12,13 @@ const StatsSection = ({ stats }) => {
     'Short': '⏰',
   };
 
+  // Get current year to filter out current decade
+  const currentYear = new Date().getFullYear();
+  const currentDecade = Math.floor(currentYear / 10) * 10;
+
+  // Filter out current decade if it only has recent entries
+  const filteredDecades = stats.decadeStats?.filter(d => d.decade !== currentDecade || d.count > 10) || [];
+
   return (
     <section className="stats-section">
       <h2 className="section-title">Your Stats</h2>
@@ -103,12 +110,12 @@ const StatsSection = ({ stats }) => {
         <RatingChart distribution={stats.ratingDistribution} />
       </div>
 
-      {/* Favorite Eras (Decades) */}
-      {stats.decadeStats && stats.decadeStats.length > 0 && (
+      {/* Favorite Eras (Decades) - exclude current decade */}
+      {filteredDecades && filteredDecades.length > 0 && (
         <div className="decades-section">
           <h3>📅 Favorite Decades</h3>
           <div className="decades-grid">
-            {stats.decadeStats.slice(0, 5).map((decade, idx) => (
+            {filteredDecades.slice(0, 5).map((decade, idx) => (
               <div key={idx} className="decade-card">
                 <div className="decade-label">{decade.decade}s</div>
                 <div className="decade-count">{decade.count} films</div>
@@ -118,10 +125,10 @@ const StatsSection = ({ stats }) => {
         </div>
       )}
 
-      {/* Top Rated Movies */}
+      {/* Top Rated Movies - Updated label to show content types */}
       {stats.topRatedMovies && stats.topRatedMovies.length > 0 && (
         <div className="top-movies-section">
-          <h3>🌟 Top Rated Films (8+)</h3>
+          <h3>🌟 Highest Rated Content (8+)</h3>
           <div className="top-movies-list">
             {stats.topRatedMovies.slice(0, 5).map((movie, idx) => (
               <div key={idx} className="movie-item top-rated">
@@ -142,7 +149,7 @@ const StatsSection = ({ stats }) => {
       {/* Most Voted (Popular) Movies */}
       {stats.mostVoted && stats.mostVoted.length > 0 && (
         <div className="popular-movies-section">
-          <h3>🔥 Most Popular Films You Watched</h3>
+          <h3>🔥 Most Popular Content You Watched</h3>
           <div className="popular-movies-list">
             {stats.mostVoted.slice(0, 5).map((movie, idx) => (
               <div key={idx} className="movie-item popular">
