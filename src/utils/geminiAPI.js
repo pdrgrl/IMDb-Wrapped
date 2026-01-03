@@ -1,10 +1,11 @@
 /**
  * Gemini API Integration for AI-powered insights
  * Includes rate limiting, retry logic, and graceful fallback on quota exceeded
+ * Disables thinking to reduce token usage and quota consumption
  */
 
 const API_KEY = process.env.REACT_APP_GEMINI_API_KEY;
-const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
 // Rate limiting state
 let lastRequestTime = 0;
@@ -66,6 +67,12 @@ export const generateInsights = async (stats, retryCount = 0) => {
             ],
           },
         ],
+        // Disable thinking to reduce token usage and quota consumption
+        generationConfig: {
+          thinkingConfig: {
+            thinkingBudget: 0, // Disables thinking
+          },
+        },
       }),
     });
 
