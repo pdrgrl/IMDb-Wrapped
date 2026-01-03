@@ -10,6 +10,7 @@
   font-weight: 700;
 }
 
+/* Core Stats Grid */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -17,6 +18,129 @@
   margin-bottom: 40px;
 }
 
+/* IMDb Comparison Section */
+.comparison-section {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.08) 0%, rgba(255, 215, 0, 0.03) 100%);
+  border: 1px solid rgba(255, 215, 0, 0.25);
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 40px;
+}
+
+.comparison-section h3 {
+  color: #ffd700;
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.comparison-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+.comparison-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 215, 0, 0.3);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.comparison-card.your-rating {
+  border-color: rgba(255, 215, 0, 0.5);
+}
+
+.comparison-card.imdb-rating {
+  border-color: rgba(100, 150, 200, 0.4);
+}
+
+.comparison-card.difference {
+  border-color: rgba(255, 215, 0, 0.6);
+}
+
+.comparison-card.harsher {
+  background: rgba(255, 100, 100, 0.08);
+}
+
+.comparison-card.generous {
+  background: rgba(100, 200, 100, 0.08);
+}
+
+.comparison-label {
+  color: #b8b8b8;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.comparison-value {
+  color: #ffd700;
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.comparison-subtitle {
+  color: #a8a8a8;
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+
+/* Extremes Section */
+.extremes-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.extreme-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.25);
+  border-radius: 12px;
+  padding: 25px;
+  transition: all 0.3s ease;
+}
+
+.extreme-card.highest {
+  border-left: 4px solid #ffd700;
+}
+
+.extreme-card.lowest {
+  border-left: 4px solid #ff6b6b;
+}
+
+.extreme-card:hover {
+  background: rgba(255, 215, 0, 0.08);
+  transform: translateY(-3px);
+}
+
+.extreme-label {
+  color: #ffd700;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.extreme-title {
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.extreme-rating {
+  color: #ffd700;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+/* Content Types Section */
 .content-types-section {
   background: rgba(255, 215, 0, 0.05);
   border: 1px solid rgba(255, 215, 0, 0.2);
@@ -73,6 +197,7 @@
   font-weight: 700;
 }
 
+/* Charts Container */
 .charts-container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
@@ -80,11 +205,137 @@
   margin-bottom: 40px;
 }
 
+/* Decades Section */
+.decades-section {
+  background: rgba(255, 215, 0, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 40px;
+}
+
+.decades-section h3 {
+  color: #ffd700;
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+}
+
+.decades-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 15px;
+}
+
+.decade-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 10px;
+  padding: 15px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.decade-card:hover {
+  background: rgba(255, 215, 0, 0.1);
+  border-color: rgba(255, 215, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+.decade-label {
+  color: #ffd700;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.decade-count {
+  color: #b8b8b8;
+  font-size: 0.85rem;
+}
+
+/* Top Rated Movies Section */
+.top-movies-section,
+.popular-movies-section {
+  background: rgba(255, 215, 0, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 40px;
+}
+
+.top-movies-section h3,
+.popular-movies-section h3 {
+  color: #ffd700;
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+}
+
+.top-movies-list,
+.popular-movies-list {
+  display: grid;
+  gap: 12px;
+}
+
+.movie-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.15);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.movie-item:hover {
+  background: rgba(255, 215, 0, 0.08);
+  border-color: rgba(255, 215, 0, 0.3);
+  transform: translateX(5px);
+}
+
+.movie-rank,
+.movie-votes {
+  flex-shrink: 0;
+  color: #ffd700;
+  font-weight: 700;
+  font-size: 0.95rem;
+  min-width: 60px;
+}
+
+.movie-details {
+  flex: 1;
+}
+
+.movie-title {
+  color: #ffffff;
+  font-weight: 600;
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+
+.movie-ratings,
+.movie-rating {
+  color: #b8b8b8;
+  font-size: 0.85rem;
+  display: flex;
+  gap: 15px;
+}
+
+.your-rating {
+  color: #ffd700;
+}
+
+.imdb-rating {
+  color: #a8a8a8;
+}
+
+/* Directors Section */
 .directors-section {
   background: rgba(255, 215, 0, 0.05);
   border: 1px solid rgba(255, 215, 0, 0.2);
   border-radius: 12px;
   padding: 30px;
+  margin-bottom: 40px;
 }
 
 .directors-section h3 {
@@ -96,13 +347,13 @@
 .directors-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 15px;
+  gap: 12px;
 }
 
 .director-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 12px;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 8px;
@@ -114,21 +365,62 @@
   transform: translateX(5px);
 }
 
+.director-rank {
+  color: #ffd700;
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-width: 30px;
+}
+
 .director-name {
+  flex: 1;
   font-weight: 500;
   color: #ffffff;
 }
 
 .director-count {
   color: #ffd700;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
+/* Rating Summary */
+.rating-summary {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.08) 0%, rgba(255, 215, 0, 0.03) 100%);
+  border: 1px solid rgba(255, 215, 0, 0.25);
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.rating-summary h3 {
+  color: #ffd700;
+  margin-bottom: 15px;
+  font-size: 1.2rem;
+}
+
+.rating-intro {
+  color: #b8b8b8;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.rating-intro strong {
+  color: #ffd700;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 15px;
+  }
+
+  .comparison-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .extremes-section {
+    grid-template-columns: 1fr;
   }
 
   .content-types-grid {
@@ -147,5 +439,23 @@
 
   .directors-list {
     grid-template-columns: 1fr;
+  }
+
+  .decades-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .movie-item {
+    flex-direction: column;
+  }
+
+  .comparison-section,
+  .content-types-section,
+  .decades-section,
+  .top-movies-section,
+  .popular-movies-section,
+  .directors-section,
+  .rating-summary {
+    padding: 20px;
   }
 }
