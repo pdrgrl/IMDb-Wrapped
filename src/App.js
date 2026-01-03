@@ -28,7 +28,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Use useCallback to memoize processData and fix dependency warning
+  // Use useCallback to memoize processData
   const processData = useCallback(async (movieData) => {
     setLoading(true);
     setError(null);
@@ -53,12 +53,11 @@ function App() {
     }
   }, []);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (data) {
       processData(data);
     }
-  }, [data]);
+  }, [data, processData]);
 
   return (
     <div className="app">
