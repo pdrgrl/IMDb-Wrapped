@@ -5,10 +5,18 @@ import RatingChart from './RatingChart';
 import './StatsSection.css';
 
 const StatsSection = ({ stats }) => {
+  const typeEmojis = {
+    'Movie': '🎥',
+    'TV Series': '📺',
+    'TV Episode': '📹',
+    'Short': '⏰',
+  };
+
   return (
     <section className="stats-section">
       <h2 className="section-title">Your Stats</h2>
 
+      {/* Core Stats */}
       <div className="stats-grid">
         <StatCard
           label="Total Watched"
@@ -16,66 +24,166 @@ const StatsSection = ({ stats }) => {
           icon="🎬"
         />
         <StatCard
-          label="Average Rating"
+          label="Your Average Rating"
           value={`${stats.averageRating}/10`}
           icon="⭐"
         />
         {stats.hasRuntimeData && (
           <StatCard
-            label="Average Runtime"
-            value={`${stats.averageRuntime} min`}
+            label="Total Hours Watched"
+            value={stats.totalHoursWatched}
+            subtitle={`~${(stats.totalHoursWatched / 24).toFixed(1)} full days`}
             icon="⏱️"
           />
         )}
         <StatCard
-          label="Highest Rated"
-          value={stats.highestRated?.title}
-          subtitle={`${stats.highestRated?.rating}/10`}
-          icon="🏆"
+          label="Most Common Rating"
+          value={`${stats.mostCommonRating}/10`}
+          icon="📊"
         />
       </div>
 
-      {stats.contentTypes.length > 0 && (
-        <div className="content-types-section">
-          <h3>Content Breakdown</h3>
-          <div className="content-types-grid">
-            {stats.contentTypes.map((type, idx) => {
-              const typeEmoji = {
-                'Movie': '🎥',
-                'TV Series': '📺',
-                'TV Episode': '📹',
-                'Short': '⏰',
-              }[type.type] || '📺';
-              return (
-                <div key={idx} className="content-type-card">
-                  <div className="type-emoji">{typeEmoji}</div>
-                  <div className="type-label">{type.type}</div>
-                  <div className="type-count">{type.count}</div>
-                </div>
-              );
-            })}
+      {/* Rating Comparison vs IMDb */}
+      {stats.avgImdbRating && (
+        <div className="comparison-section">
+          <h3>Your Taste vs IMDb</h3>
+          <div className="comparison-cards">
+            <div className="comparison-card your-rating">
+              <div className="comparison-label">Your Average</div>
+              <div className="comparison-value">{stats.averageRating}/10</div>
+            </div>
+            <div className="comparison-card imdb-rating">
+              <div className="comparison-label">IMDb Average</div>
+              <div className="comparison-value">{stats.avgImdbRating}/10</div>
+            </div>
+            <div className={`comparison-card difference ${stats.harsherThanAverage ? 'harsher' : 'generous'}`}>
+              <div className="comparison-label">{stats.harsherThanAverage ? 'Harsher' : 'More Generous'}</div>
+              <div className="comparison-value">{stats.ratingDifference > 0 ? '+' : ''}{stats.ratingDifference}</div>
+              <div className="comparison-subtitle">{stats.ratingTendency} Rater</div>
+            </div>
           </div>
         </div>
       )}
 
-      <div className="charts-container">
-        <GenreChart genres={stats.topGenres} />
-        <RatingChart distribution={stats.ratingDistribution} />
+      {/* Highest and Lowest Rated */}
+      <div className="extremes-section">
+        <div className="extreme-card highest">
+          <div className="extreme-label">🏆 Highest Rated</div>
+          <div className="extreme-title">{stats.highestRated?.title}</div>
+          <div className="extreme-rating">{stats.highestRated?.rating}/10</div>
+        </div>
+        {stats.lowestRated && (
+          <div className="extreme-card lowest">
+            <div className="extreme-label">📉 Lowest Rated</div>
+            <div className="extreme-title">{stats.lowestRated?.title}</div>
+            <div className="extreme-rating">{stats.lowestRated?.rating}/10</div>
+          </div>
+        )}
       </div>
 
-      {stats.topDirectors.length > 0 && (
-        <div className="directors-section">
-          <h3>Top Directors</h3>
-          <div className="directors-list">
-            {stats.topDirectors.map((director, idx) => (
-              <div key={idx} className="director-item">
-                <span className="director-name">{director.name}</span>
-                <span className="director-count">{director.count} titles</span>
+      {/* Content Breakdown */}
+      {stats.contentTypes.length > 0 && (
+        <div className="content-types-section">
+          <h3>Content Breakdown</h3>
+          <div className="content-types-grid">
+            {stats.contentTypes.map((type, idx) => (
+              <div key={idx} className="content-type-card">
+                <div className="type-emoji">{typeEmojis[type.type] || '📺'}</div>
+                <div className="type-label">{type.type}</div>
+                <div className="type-count">{type.count}</div>
               </div>
             ))}
           </div>
         </div>
       )}
+
+      {/* Charts */}
+      <div className="charts-container">
+        <GenreChart genres={stats.topGenres} />
+        <RatingChart distribution={stats.ratingDistribution} />
+      </div>
+
+      {/* Favorite Eras (Decades) */}
+      {stats.decadeStats && stats.decadeStats.length > 0 && (
+        <div className="decades-section">
+          <h3>📅 Favorite Decades</h3>
+          <div className="decades-grid">
+            {stats.decadeStats.slice(0, 5).map((decade, idx) => (
+              <div key={idx} className="decade-card">
+                <div className="decade-label">{decade.decade}s</div>
+                <div className="decade-count">{decade.count} films</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Top Rated Movies */}
+      {stats.topRatedMovies && stats.topRatedMovies.length > 0 && (
+        <div className="top-movies-section">
+          <h3>🌟 Top Rated Films (8+)</h3>
+          <div className="top-movies-list">
+            {stats.topRatedMovies.slice(0, 5).map((movie, idx) => (
+              <div key={idx} className="movie-item top-rated">
+                <div className="movie-rank">#{idx + 1}</div>
+                <div className="movie-details">
+                  <div className="movie-title">{movie.title}</div>
+                  <div className="movie-ratings">
+                    <span className="your-rating">You: {movie.rating}/10</span>
+                    <span className="imdb-rating">IMDb: {movie.imdbRating}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Most Voted (Popular) Movies */}
+      {stats.mostVoted && stats.mostVoted.length > 0 && (
+        <div className="popular-movies-section">
+          <h3>🔥 Most Popular Films You Watched</h3>
+          <div className="popular-movies-list">
+            {stats.mostVoted.slice(0, 5).map((movie, idx) => (
+              <div key={idx} className="movie-item popular">
+                <div className="movie-votes">{(movie.votes / 1000000).toFixed(1)}M votes</div>
+                <div className="movie-details">
+                  <div className="movie-title">{movie.title}</div>
+                  <div className="movie-rating">You rated: {movie.yourRating}/10</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Top Directors */}
+      {stats.topDirectors.length > 0 && (
+        <div className="directors-section">
+          <h3>🎬 Top Directors</h3>
+          <div className="directors-list">
+            {stats.topDirectors.map((director, idx) => (
+              <div key={idx} className="director-item">
+                <div className="director-rank">#{idx + 1}</div>
+                <span className="director-name">{director.name}</span>
+                <span className="director-count">{director.count} films</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Rating Distribution Summary */}
+      <div className="rating-summary">
+        <h3>📊 Your Rating Tendency</h3>
+        <p className="rating-intro">
+          You're a <strong>{stats.ratingTendency}</strong> rater with an average of <strong>{stats.averageRating}/10</strong>.
+          {stats.harsherThanAverage 
+            ? ` You're ${Math.abs(stats.ratingDifference)} points harsher than IMDb's consensus.`
+            : ` You're ${Math.abs(stats.ratingDifference)} points more generous than IMDb's consensus.`
+          }
+        </p>
+      </div>
     </section>
   );
 };
