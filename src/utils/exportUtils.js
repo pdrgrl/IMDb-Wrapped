@@ -8,40 +8,24 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
     const element = document.getElementById(elementId);
     if (!element) throw new Error(`Element with id "${elementId}" not found`);
 
-    // Store original box-shadows to restore later
-    const originalShadows = new Map();
-    
-    // Remove box-shadows (not supported by html2canvas)
-    element.querySelectorAll('*').forEach(el => {
-      originalShadows.set(el, el.style.boxShadow);
-      el.style.boxShadow = 'none !important';
+    // Dynamic import to reduce bundle size
+    const html2canvas = (await import('html2canvas')).default;
+
+    // Simple approach: just capture what's on screen with minimal settings
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      logging: false,
+      removeContainer: false,
     });
 
-    try {
-      // Dynamic import to reduce bundle size
-      const html2canvas = (await import('html2canvas')).default;
-      
-      // Capture the element AS-IS with its actual computed styles
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        logging: false,
-        useCORS: true,
-        allowTaint: true,
-        // Do NOT set backgroundColor - let it use the element's actual background
-        imageTimeout: 0,
-      });
-
-      // Convert to data URL and download
-      const link = document.createElement('a');
-      link.href = canvas.toDataURL('image/png');
-      link.download = filename;
-      link.click();
-    } finally {
-      // Restore original box-shadows
-      originalShadows.forEach((shadow, el) => {
-        el.style.boxShadow = shadow;
-      });
-    }
+    // Download the canvas as PNG
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   } catch (error) {
     console.error('Image export error:', error.message);
     throw error;
@@ -53,60 +37,42 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
     const element = document.getElementById(elementId);
     if (!element) throw new Error(`Element with id "${elementId}" not found`);
 
-    // Store original box-shadows to restore later
-    const originalShadows = new Map();
-    
-    // Remove box-shadows (not supported by html2canvas)
-    element.querySelectorAll('*').forEach(el => {
-      originalShadows.set(el, el.style.boxShadow);
-      el.style.boxShadow = 'none !important';
+    // Import both dependencies
+    const html2canvas = (await import('html2canvas')).default;
+    const jsPDF = (await import('jspdf')).jsPDF;
+
+    // Capture element
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      logging: false,
+      removeContainer: false,
     });
 
-    try {
-      // Import both dependencies
-      const html2canvas = (await import('html2canvas')).default;
-      const jsPDF = (await import('jspdf')).jsPDF;
+    // Get canvas dimensions
+    const imgData = canvas.toDataURL('image/png');
+    const imgWidth = 210; // A4 width in mm
+    const pageHeight = 295; // A4 height in mm
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    let heightLeft = imgHeight;
 
-      // Step 1: Convert element to canvas AS-IS with its actual computed styles
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        logging: false,
-        useCORS: true,
-        allowTaint: true,
-        // Do NOT set backgroundColor - let it use the element's actual background
-        imageTimeout: 0,
-      });
+    // Create PDF
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    let position = 0;
 
-      // Step 2: Get canvas dimensions
-      const imgData = canvas.toDataURL('image/png');
-      const imgWidth = 210; // A4 width in mm
-      const pageHeight = 295; // A4 height in mm
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let heightLeft = imgHeight;
+    // Add image pages
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
 
-      // Step 3: Create PDF
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      let position = 0;
-
-      // Step 4: Add image pages
+    while (heightLeft >= 0) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
       pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
       heightLeft -= pageHeight;
-
-      while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
-      }
-
-      // Step 5: Save
-      pdf.save(filename);
-    } finally {
-      // Restore original box-shadows
-      originalShadows.forEach((shadow, el) => {
-        el.style.boxShadow = shadow;
-      });
     }
+
+    // Save
+    pdf.save(filename);
   } catch (error) {
     console.error('PDF export error:', error.message);
     throw error;
