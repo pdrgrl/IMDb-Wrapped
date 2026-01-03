@@ -1,7 +1,7 @@
 /**
  * Export utilities for PDF and image generation
  * Uses html2canvas + jsPDF (already in dependencies)
- * Fixes brightness issues by removing box-shadows and using accurate color preservation
+ * Fixes brightness issues by removing box-shadows and using precise color settings
  */
 
 export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') => {
@@ -29,7 +29,7 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
       top: -9999px;
       left: -9999px;
       width: auto;
-      background: #0f0f0f;
+      background: #1a1a1a;
       color: #ffffff;
       padding: 40px;
       border-radius: 8px;
@@ -42,7 +42,7 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
       // Dynamic import to reduce bundle size
       const html2canvas = (await import('html2canvas')).default;
       const canvas = await html2canvas(exportContainer, {
-        backgroundColor: '#0f0f0f',
+        backgroundColor: '#1a1a1a',
         scale: 2,
         logging: false,
         useCORS: true,
@@ -54,27 +54,7 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
         removeContainer: true,
       });
 
-      // Adjust canvas if needed for brightness correction
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        // Get image data to verify colors aren't blown out
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const data = imageData.data;
-
-        // Check if image is too bright (average above 180)
-        let avgBrightness = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          avgBrightness += (data[i] + data[i + 1] + data[i + 2]) / 3;
-        }
-        avgBrightness /= (data.length / 4);
-
-        // If too bright, apply slight darkening filter
-        if (avgBrightness > 200) {
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-      }
-
+      // Convert to data URL and download
       const link = document.createElement('a');
       link.href = canvas.toDataURL('image/png');
       link.download = filename;
@@ -127,7 +107,7 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
       top: -9999px;
       left: -9999px;
       width: auto;
-      background: #0f0f0f;
+      background: #1a1a1a;
       color: #ffffff;
       padding: 40px;
       z-index: -1;
@@ -142,7 +122,7 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
 
       // Step 1: Convert element to canvas
       const canvas = await html2canvas(exportContainer, {
-        backgroundColor: '#0f0f0f',
+        backgroundColor: '#1a1a1a',
         scale: 2,
         logging: false,
         useCORS: true,
