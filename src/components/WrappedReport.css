@@ -40,6 +40,75 @@
 .subtitle {
   color: #b8b8b8;
   font-size: 1.1rem;
+  margin-bottom: 30px;
+}
+
+/* Character Role Container */
+.character-role-container {
+  margin-top: 30px;
+  padding-top: 30px;
+  border-top: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.character-role {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(66, 165, 245, 0.1) 0%, rgba(102, 102, 255, 0.1) 100%);
+  border: 1px solid rgba(66, 165, 245, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  animation: fadeIn 0.8s ease-out 0.3s both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.role-emoji {
+  font-size: 3rem;
+  line-height: 1;
+  animation: bounce 0.8s ease-out 0.5s both;
+}
+
+@keyframes bounce {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.role-content {
+  text-align: left;
+}
+
+.role-name {
+  font-size: 1.5rem;
+  color: #4ea5f5;
+  margin: 0 0 8px 0;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.role-description {
+  color: #c0c0c0;
+  font-size: 0.95rem;
+  margin: 0;
+  line-height: 1.5;
+  max-width: 400px;
 }
 
 @media (max-width: 768px) {
@@ -59,5 +128,28 @@
 
   .subtitle {
     font-size: 0.95rem;
+  }
+
+  .character-role {
+    flex-direction: column;
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .role-emoji {
+    font-size: 2.5rem;
+  }
+
+  .role-content {
+    text-align: center;
+  }
+
+  .role-name {
+    font-size: 1.3rem;
+  }
+
+  .role-description {
+    font-size: 0.9rem;
+    max-width: 100%;
   }
 }
