@@ -110,14 +110,24 @@ export const calculateStats = (data) => {
     .filter(m => m.numVotes)
     .sort((a, b) => parseInt(b.numVotes) - parseInt(a.numVotes))
     .slice(0, 5)
-    .map(m => ({ title: m.title, votes: parseInt(m.numVotes), yourRating: m.rating }));
+    .map(m => ({ 
+      title: m.title, 
+      votes: parseInt(m.numVotes), 
+      yourRating: m.rating,
+      titleType: m.titleType || 'Movie'
+    }));
 
   // Top rated movies
   const topRatedMovies = [...data]
     .filter(m => m.rating >= 8)
     .sort((a, b) => b.rating - a.rating)
     .slice(0, 10)
-    .map(m => ({ title: m.title, rating: m.rating, imdbRating: m.imdbRating }));
+    .map(m => ({ 
+      title: m.title, 
+      rating: m.rating, 
+      imdbRating: m.imdbRating,
+      titleType: m.titleType || 'Movie'
+    }));
 
   // Rating patterns
   const ratedMoviesCount = data.filter(m => m.rating > 0).length;
