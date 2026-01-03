@@ -8,12 +8,24 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
     const element = document.getElementById(elementId);
     if (!element) throw new Error('Element not found');
 
+    // Add export mode class for clean styling
+    const exportContainer = document.createElement('div');
+    exportContainer.className = 'export-mode';
+    exportContainer.style.cssText = `
+      background: white;
+      padding: 40px;
+      border-radius: 8px;
+    `;
+    exportContainer.innerHTML = element.innerHTML;
+
     // Dynamic import to reduce bundle size
     const html2canvas = (await import('html2canvas')).default;
-    const canvas = await html2canvas(element, {
-      backgroundColor: '#1a1a1a',
+    const canvas = await html2canvas(exportContainer, {
+      backgroundColor: '#ffffff',
       scale: 2,
       logging: false,
+      useCORS: true,
+      allowTaint: true,
     });
 
     const link = document.createElement('a');
@@ -35,11 +47,33 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
     const html2canvas = (await import('html2canvas')).default;
     const jsPDF = (await import('jspdf')).jsPDF;
 
+    // Add export mode for clean styling
+    const exportContainer = document.createElement('div');
+    exportContainer.className = 'export-mode';
+    exportContainer.style.cssText = `
+      background: white;
+      padding: 40px;
+      color: #000;
+    `;
+    
+    // Clone and style for export
+    const clone = element.cloneNode(true);
+    clone.querySelectorAll('*').forEach(el => {
+      const computedStyle = window.getComputedStyle(el);
+      // Force readable colors for exports
+      if (computedStyle.color === 'rgba(0, 0, 0, 0)' || !computedStyle.color) {
+        el.style.color = '#000';
+      }
+    });
+    exportContainer.appendChild(clone);
+
     // Step 1: Convert element to canvas
-    const canvas = await html2canvas(element, {
-      backgroundColor: '#1a1a1a',
+    const canvas = await html2canvas(exportContainer, {
+      backgroundColor: '#ffffff',
       scale: 2,
       logging: false,
+      useCORS: true,
+      allowTaint: true,
     });
 
     // Step 2: Get canvas dimensions
