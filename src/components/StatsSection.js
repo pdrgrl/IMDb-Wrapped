@@ -12,6 +12,10 @@ const StatsSection = ({ stats }) => {
     'Short': '⏰',
   };
 
+  const getTitleEmoji = (titleType = 'Movie') => {
+    return typeEmojis[titleType] || '🎬';
+  };
+
   // Get current year to filter out current decade
   const currentYear = new Date().getFullYear();
   const currentDecade = Math.floor(currentYear / 10) * 10;
@@ -76,13 +80,19 @@ const StatsSection = ({ stats }) => {
       <div className="extremes-section">
         <div className="extreme-card highest">
           <div className="extreme-label">🏆 Highest Rated</div>
-          <div className="extreme-title">{stats.highestRated?.title}</div>
+          <div className="extreme-title">
+            <span className="type-emoji">{getTitleEmoji(stats.highestRated?.titleType)}</span>
+            {stats.highestRated?.title}
+          </div>
           <div className="extreme-rating">{stats.highestRated?.rating}/10</div>
         </div>
         {stats.lowestRated && (
           <div className="extreme-card lowest">
             <div className="extreme-label">📉 Lowest Rated</div>
-            <div className="extreme-title">{stats.lowestRated?.title}</div>
+            <div className="extreme-title">
+              <span className="type-emoji">{getTitleEmoji(stats.lowestRated?.titleType)}</span>
+              {stats.lowestRated?.title}
+            </div>
             <div className="extreme-rating">{stats.lowestRated?.rating}/10</div>
           </div>
         )}
@@ -125,7 +135,7 @@ const StatsSection = ({ stats }) => {
         </div>
       )}
 
-      {/* Top Rated Movies - Updated label to show content types */}
+      {/* Top Rated Content - With type indicators */}
       {stats.topRatedMovies && stats.topRatedMovies.length > 0 && (
         <div className="top-movies-section">
           <h3>🌟 Highest Rated Content (8+)</h3>
@@ -134,7 +144,10 @@ const StatsSection = ({ stats }) => {
               <div key={idx} className="movie-item top-rated">
                 <div className="movie-rank">#{idx + 1}</div>
                 <div className="movie-details">
-                  <div className="movie-title">{movie.title}</div>
+                  <div className="movie-title">
+                    <span className="type-emoji">{getTitleEmoji(movie.titleType)}</span>
+                    {movie.title}
+                  </div>
                   <div className="movie-ratings">
                     <span className="your-rating">You: {movie.rating}/10</span>
                     <span className="imdb-rating">IMDb: {movie.imdbRating}</span>
@@ -146,7 +159,7 @@ const StatsSection = ({ stats }) => {
         </div>
       )}
 
-      {/* Most Voted (Popular) Movies */}
+      {/* Most Voted (Popular) Content - With type indicators */}
       {stats.mostVoted && stats.mostVoted.length > 0 && (
         <div className="popular-movies-section">
           <h3>🔥 Most Popular Content You Watched</h3>
@@ -155,7 +168,10 @@ const StatsSection = ({ stats }) => {
               <div key={idx} className="movie-item popular">
                 <div className="movie-votes">{(movie.votes / 1000000).toFixed(1)}M votes</div>
                 <div className="movie-details">
-                  <div className="movie-title">{movie.title}</div>
+                  <div className="movie-title">
+                    <span className="type-emoji">{getTitleEmoji(movie.titleType)}</span>
+                    {movie.title}
+                  </div>
                   <div className="movie-rating">You rated: {movie.yourRating}/10</div>
                 </div>
               </div>
