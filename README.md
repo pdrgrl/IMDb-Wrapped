@@ -111,14 +111,62 @@ Each year, export a new CSV from IMDb and upload to get an updated report:
 
 ## 🐛 Troubleshooting
 
+### Installation Issues
+
+**"Cannot find module 'ajv/dist/compile/codegen'"**
+```bash
+# Clear npm cache and reinstall
+npm cache clean --force
+rm -r node_modules package-lock.json
+npm install
+```
+
+**"html2pdf not found" error**
+```bash
+# Don't install html2pdf - project uses html2canvas + jsPDF
+# Just reinstall with clean node_modules
+rm -r node_modules package-lock.json
+npm install
+```
+
+**Multiple deprecation warnings during install**
+```bash
+# Normal! These are from transitive dependencies in react-scripts
+# They won't affect functionality. Ignore unless npm reports vulnerabilities
+npm audit
+```
+
+### Runtime Issues
+
 **"GEMINI_API_KEY not configured"**  
-→ Set up environment variable in `.env.local`
+→ Create `.env.local` file with your API key (see Quick Start #2)
+
+**"Quota exceeded" - Gemini API errors**  
+→ You hit the free tier limit (60 requests/min). App automatically uses fallback insights. Wait ~1 minute to retry.
+
+**"Something has shimmed the React DevTools" warning**  
+→ Harmless warning, doesn't affect functionality. Fixed in latest version.
 
 **CSV parsing error**  
-→ Ensure you exported from https://www.imdb.com/list/ratings/ (official format)
+→ Ensure you exported from https://www.imdb.com/list/ratings/ (official format only)
 
 **Images/PDF not exporting**  
-→ Check browser console for errors
+→ Check browser console for errors. Try:
+  - Refresh the page
+  - Clear browser cache
+  - Try in Incognito mode
+
+**Slow performance with large CSV**  
+→ Files with 1000+ titles may take 10-30s to process. Normal!
+
+## 🤝 Contributing
+
+Found a bug? Have an idea? 
+1. Fork the repo
+2. Create feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open Pull Request
 
 ## 💝 License
 
