@@ -69,6 +69,8 @@ export const generateInsights = async (stats, retryCount = 0) => {
         ],
         // Disable thinking to reduce token usage and quota consumption
         generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 1000,
           thinkingConfig: {
             thinkingBudget: 0, // Disables thinking
           },
@@ -110,33 +112,142 @@ export const generateInsights = async (stats, retryCount = 0) => {
   }
 };
 
-const createPrompt = (stats) => `
-Based on this IMDb movie watching data, provide exactly 3 witty, personalized insights:
+const createPrompt = (stats) => {
+  const {
+    totalMovies,
+    averageRating,
+    avgImdbRating,
+    ratingDifference,
+    harsherThanAverage,
+    ratingTendency,
+    topGenres,
+    topDirectors,
+    mostVoted,
+    topRatedMovies,
+    decadeStats,
+    contentTypes,
+    totalHoursWatched,
+    mostCommonRating,
+    favoriteGenreDirectorPair
+  } = stats;
 
-Total movies watched: ${stats.totalMovies}
-Average rating given: ${stats.averageRating}/10
-Top genre: ${stats.topGenres?.[0]?.name || 'Unknown'}
-Favorite director: ${stats.topDirectors?.[0]?.name || 'Various'}
+  const genreList = topGenres?.slice(0, 3).map(g => `${g.name} (${g.count})`).join(', ') || 'Various';
+  const directorList = topDirectors?.slice(0, 3).map(d => `${d.name} (${d.count})`).join(', ') || 'Various';
+  const mostVotedList = mostVoted?.slice(0, 3).map(m => `${m.title}`).join(', ') || 'Unknown';
+  const decadeList = decadeStats?.slice(0, 3).map(d => `${d.decade}s (${d.count})`).join(', ') || 'Various';
+  const typeList = contentTypes?.map(t => `${t.type} (${t.count})`).join(', ') || 'Movies';
+  const topRatedList = topRatedMovies?.slice(0, 3).map(m => m.title).join(', ') || 'Various';
 
-Provide insights as a numbered list (1. 2. 3.) - be funny, insightful, and personal. Keep each insight under 150 characters.
-`;
+  const comparisonText = harsherThanAverage 
+    ? `${Math.abs(ratingDifference)} points HARSHER than IMDb average`
+    : `${Math.abs(ratingDifference)} points MORE GENEROUS than IMDb average`;
+
+  return `You are a witty movie critic analyzing someone's IMDb watch history. Provide 4-5 specific, entertaining insights about their movie taste and patterns. Be personal, reference actual films when possible, and make observations that feel genuine and insightful.
+
+DATA SUMMARY:
+📊 Total movies: ${totalMovies}
+⭐ Your average rating: ${averageRating}/10
+📈 IMDb average: ${avgImdbRating}/10 (You're ${comparisonText})
+🎯 Most common rating: ${mostCommonRating}/10
+⏱️ Hours watched: ${totalHoursWatched || 'N/A'} (${totalHoursWatched ? ((totalHoursWatched / 24).toFixed(1)) : 'N/A'} full days)
+
+🎬 GENRE PREFERENCES:
+${genreList}
+
+🎥 FAVORITE DIRECTORS:
+${directorList}
+
+⭐ MOST VOTED FILMS YOU WATCHED:
+${mostVotedList}
+
+🏆 HIGHEST RATED (8+/10):
+${topRatedList}
+
+📅 FAVORITE ERAS:
+${decadeList}
+
+📺 CONTENT MIX:
+${typeList}
+
+🔍 YOUR TASTE PROFILE:
+- Tendency: ${ratingTendency} rater
+- Compared to IMDb: ${comparisonText}
+
+Now write 4-5 punchy insights. Be witty, specific, and entertaining. Format each on a new line starting with a number (1. 2. 3. etc)`;
+};
 
 const parseInsights = (content) => {
-  const lines = content.split('\n').filter(line => line.trim());
+  const lines = content.split('\n').filter(line => line.trim().length > 0);
   const insights = [];
 
   for (const line of lines) {
-    const match = line.match(/^\d+\.\s*(.+)$/);
+    // Match lines starting with numbers or bullets
+    const match = line.match(/^[\d]+\.\s*(.+)$|^[•\-\*]\s*(.+)$/);
     if (match) {
-      insights.push(match[1].trim());
+      const text = (match[1] || match[2]).trim();
+      insights.push({
+        text,
+        emoji: pickEmoji(text)
+      });
     }
   }
 
-  return insights.slice(0, 3);
+  return insights.slice(0, 5);
 };
 
-const getFallbackInsights = (stats) => [
-  `You've watched ${stats.totalMovies} movies - that's dedication! 🎬`,
-  `Your taste leans heavily toward ${stats.topGenres?.[0]?.name || 'cinema'} - clearly a person of culture.`,
-  `Average rating: ${stats.averageRating}/10 - not too harsh, not too lenient. Perfectly balanced.`,
-];
+const pickEmoji = (text) => {
+  const lower = text.toLowerCase();
+  if (lower.includes('harsh') || lower.includes('critic') || lower.includes('picky')) return '🎯';
+  if (lower.includes('genre') || lower.includes('fan')) return '🎬';
+  if (lower.includes('director') || lower.includes('auteur')) return '🎥';
+  if (lower.includes('time') || lower.includes('hour') || lower.includes('binge')) return '⏱️';
+  if (lower.includes('rate') || lower.includes('rating') || lower.includes('score')) return '⭐';
+  if (lower.includes('taste') || lower.includes('prefer') || lower.includes('love')) return '👅';
+  if (lower.includes('joy') || lower.includes('enjoy') || lower.includes('generous')) return '😊';
+  if (lower.includes('pattern') || lower.includes('trend') || lower.includes('habit')) return '📊';
+  if (lower.includes('era') || lower.includes('decade') || lower.includes('classic')) return '📅';
+  if (lower.includes('popular') || lower.includes('vote') || lower.includes('consensus')) return '🏆';
+  return '🎭';
+};
+
+const getFallbackInsights = (stats) => {
+  const insights = [];
+  
+  insights.push({
+    text: `You've watched ${stats.totalMovies} movies - that's ${stats.totalHoursWatched ? stats.totalHoursWatched + ' hours' : 'serious dedication'}! 🎬`,
+    emoji: '🎬'
+  });
+  
+  if (stats.topGenres?.[0]) {
+    insights.push({
+      text: `${stats.topGenres[0].name} is your favorite genre with ${stats.topGenres[0].count} films watched.`,
+      emoji: '🎯'
+    });
+  }
+  
+  if (stats.harsherThanAverage !== undefined) {
+    const msg = stats.harsherThanAverage 
+      ? `You're a tough critic - ${Math.abs(stats.ratingDifference)} points harsher than IMDb average.`
+      : `You're more generous than IMDb - ${Math.abs(stats.ratingDifference)} points higher on average.`;
+    insights.push({
+      text: msg,
+      emoji: '⭐'
+    });
+  }
+  
+  if (stats.topDirectors?.[0]) {
+    insights.push({
+      text: `${stats.topDirectors[0].name} is your favorite director with ${stats.topDirectors[0].count} films.`,
+      emoji: '🎥'
+    });
+  }
+  
+  if (stats.ratingTendency) {
+    insights.push({
+      text: `Your ${stats.ratingTendency.toLowerCase()} rating pattern: average ${stats.averageRating}/10.`,
+      emoji: '📊'
+    });
+  }
+
+  return insights.slice(0, 5);
+};
