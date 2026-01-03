@@ -181,7 +181,7 @@ const parseInsights = (content) => {
 
   for (const line of lines) {
     // Match lines starting with numbers or bullets
-    const match = line.match(/^[\d]+\.\s*(.+)$|^[\-*]\s*(.+)$/);
+    const match = line.match(/^\d+\.\s*(.+)$|^[-*]\s*(.+)$/);
     if (match) {
       const text = (match[1] || match[2]).trim();
       insights.push({
