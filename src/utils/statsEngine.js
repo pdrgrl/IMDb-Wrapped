@@ -9,17 +9,21 @@ export const calculateStats = (data) => {
   }
 
   const totalMovies = data.length;
-  const totalRating = data.reduce((sum, m) => sum + m.rating, 0);
+  const totalRating = data.reduce((sum, m) => sum + (m.rating || 0), 0);
   const averageRating = (totalRating / totalMovies).toFixed(1);
-  const highestRated = [...data].sort((a, b) => b.rating - a.rating)[0];
-  const lowestRated = [...data].sort((a, b) => a.rating - b.rating)[0];
+  const highestRated = [...data].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
+  const lowestRated = [...data]
+    .filter(m => m.rating && m.rating > 0)
+    .sort((a, b) => a.rating - b.rating)[0];
 
   // Genre stats
   const genreMap = {};
   data.forEach(movie => {
-    movie.genres.forEach(genre => {
-      genreMap[genre] = (genreMap[genre] || 0) + 1;
-    });
+    if (movie.genres && Array.isArray(movie.genres)) {
+      movie.genres.forEach(genre => {
+        genreMap[genre] = (genreMap[genre] || 0) + 1;
+      });
+    }
   });
 
   const topGenres = Object.entries(genreMap)
@@ -49,9 +53,11 @@ export const calculateStats = (data) => {
   // Director stats
   const directorMap = {};
   data.forEach(movie => {
-    movie.directors.forEach(director => {
-      directorMap[director] = (directorMap[director] || 0) + 1;
-    });
+    if (movie.directors && Array.isArray(movie.directors)) {
+      movie.directors.forEach(director => {
+        directorMap[director] = (directorMap[director] || 0) + 1;
+      });
+    }
   });
 
   const topDirectors = Object.entries(directorMap)
@@ -59,8 +65,12 @@ export const calculateStats = (data) => {
     .slice(0, 5)
     .map(([director, count]) => ({ name: director, count }));
 
-  // Runtime stats
-  const avgRuntime = (data.reduce((sum, m) => sum + m.runtimeMins, 0) / totalMovies).toFixed(0);
+  // Runtime stats - only count movies with valid runtime values
+  const moviesWithRuntime = data.filter(m => m.runtimeMins && m.runtimeMins > 0);
+  const avgRuntime =
+    moviesWithRuntime.length > 0
+      ? (moviesWithRuntime.reduce((sum, m) => sum + m.runtimeMins, 0) / moviesWithRuntime.length).toFixed(0)
+      : 0;
 
   return {
     totalMovies,
