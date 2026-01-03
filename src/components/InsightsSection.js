@@ -7,12 +7,24 @@ const InsightsSection = ({ insights }) => {
       <h2 className="section-title">💡 AI Insights</h2>
 
       <div className="insights-grid">
-        {insights.map((insight, idx) => (
-          <div key={idx} className="insight-card">
-            <div className="insight-number">{idx + 1}</div>
-            <p className="insight-text">{insight}</p>
+        {insights && insights.length > 0 ? (
+          insights.map((insight, idx) => {
+            // Handle both string and object formats for backwards compatibility
+            const text = typeof insight === 'string' ? insight : insight.text;
+            const emoji = typeof insight === 'object' ? insight.emoji : '💡';
+
+            return (
+              <div key={idx} className="insight-card">
+                <div className="insight-emoji">{emoji}</div>
+                <p className="insight-text">{text}</p>
+              </div>
+            );
+          })
+        ) : (
+          <div className="insight-card">
+            <p className="insight-text">Loading insights...</p>
           </div>
-        ))}
+        )}
       </div>
     </section>
   );
