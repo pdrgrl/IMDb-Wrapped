@@ -11,7 +11,7 @@ const StatsSection = ({ stats }) => {
 
       <div className="stats-grid">
         <StatCard
-          label="Total Movies"
+          label="Total Watched"
           value={stats.totalMovies}
           icon="🎬"
         />
@@ -20,11 +20,13 @@ const StatsSection = ({ stats }) => {
           value={`${stats.averageRating}/10`}
           icon="⭐"
         />
-        <StatCard
-          label="Average Runtime"
-          value={`${stats.averageRuntime} min`}
-          icon="⏱️"
-        />
+        {stats.hasRuntimeData && (
+          <StatCard
+            label="Average Runtime"
+            value={`${stats.averageRuntime} min`}
+            icon="⏱️"
+          />
+        )}
         <StatCard
           label="Highest Rated"
           value={stats.highestRated?.title}
@@ -32,6 +34,29 @@ const StatsSection = ({ stats }) => {
           icon="🏆"
         />
       </div>
+
+      {stats.contentTypes.length > 0 && (
+        <div className="content-types-section">
+          <h3>Content Breakdown</h3>
+          <div className="content-types-grid">
+            {stats.contentTypes.map((type, idx) => {
+              const typeEmoji = {
+                'Movie': '🎥',
+                'TV Series': '📺',
+                'TV Episode': '📹',
+                'Short': '⏰',
+              }[type.type] || '📺';
+              return (
+                <div key={idx} className="content-type-card">
+                  <div className="type-emoji">{typeEmoji}</div>
+                  <div className="type-label">{type.type}</div>
+                  <div className="type-count">{type.count}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="charts-container">
         <GenreChart genres={stats.topGenres} />
@@ -45,7 +70,7 @@ const StatsSection = ({ stats }) => {
             {stats.topDirectors.map((director, idx) => (
               <div key={idx} className="director-item">
                 <span className="director-name">{director.name}</span>
-                <span className="director-count">{director.count} films</span>
+                <span className="director-count">{director.count} titles</span>
               </div>
             ))}
           </div>
