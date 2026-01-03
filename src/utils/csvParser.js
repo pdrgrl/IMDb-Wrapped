@@ -2,6 +2,7 @@
  * CSV Parser for IMDb ratings export
  * Extracts title, rating, year, genre, and runtime from IMDb CSV
  * Handles various column name formats from IMDb
+ * Supports Movies, TV Series, TV Episodes, and other content types
  */
 
 // Map of possible IMDb column names to standardized names
@@ -15,7 +16,8 @@ const COLUMN_ALIASES = {
   'genres': ['genres', 'genre'],
   'directors': ['directors', 'director'],
   'url': ['url', 'link'],
-  'date_rated': ['date_rated', 'date rated', 'date', 'daterayed']
+  'date_rated': ['date_rated', 'date rated', 'date', 'daterayed'],
+  'title_type': ['title_type', 'title type', 'titletype', 'type']
 };
 
 // Find matching column alias
@@ -43,6 +45,14 @@ const mapHeader = (header) => {
   return lowerHeader.replace(/[\s-]/g, '_');
 };
 
+// Extract year from date string (DD/MM/YYYY format)
+const extractYearFromDate = (dateStr) => {
+  if (!dateStr) return null;
+  // Handle DD/MM/YYYY, YYYY-MM-DD, and other formats
+  const match = dateStr.match(/(\d{4})/);
+  return match ? parseInt(match[1]) : null;
+};
+
 export const parseCSV = (csvText) => {
   const lines = csvText.trim().split('\n');
   if (lines.length < 2) {
@@ -64,13 +74,20 @@ export const parseCSV = (csvText) => {
     });
 
     // Require const/id to identify valid record
-    if (entry.const) {
+    if (entry.const && entry.title) {
+      // Extract year from Date Rated field
+      const ratedYear = extractYearFromDate(entry.date_rated);
+      // Fallback to release year if Date Rated not available
+      const releaseYear = parseInt(entry.year?.substring(0, 4)) || 0;
+      const finalYear = ratedYear || releaseYear || 0;
+
       data.push({
         id: entry.const,
         title: entry.title || '',
         rating: parseInt(entry.rating) || 0,
         imdbRating: parseFloat(entry.imdb_rating) || 0,
-        year: parseInt(entry.year?.substring(0, 4)) || 0,
+        year: finalYear,
+        ratedYear: ratedYear, // Keep original rated year
         runtimeMins: parseInt(entry.runtime) || 0,
         genres: entry.genres
           ?.split(',')
@@ -80,6 +97,7 @@ export const parseCSV = (csvText) => {
           ?.split(',')
           .map(d => d.trim())
           .filter(d => d) || [],
+        titleType: entry.title_type || 'Movie', // Movie, TV Series, TV Episode, etc.
         url: entry.url || '',
         dateRated: entry.date_rated || '',
       });
@@ -129,9 +147,25 @@ export const validateCSV = (data) => {
 
   if (!hasRequiredFields) {
     throw new Error(
-      'CSV missing required fields or no ratings found. Make sure you have rated movies in your list.'
+      'CSV missing required fields or no ratings found. Make sure you have rated movies/shows in your list.'
     );
   }
 
   return true;
+};
+
+// Extract all unique years from rated data
+export const extractYearsFromData = (data) => {
+  const currentYear = new Date().getFullYear();
+  const years = new Set();
+
+  data.forEach(item => {
+    if (item.ratedYear && item.ratedYear <= currentYear) {
+      years.add(item.ratedYear);
+    }
+  });
+
+  return Array.from(years)
+    .sort((a, b) => b - a) // Sort descending (most recent first)
+    .filter(year => year > 0);
 };
