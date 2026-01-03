@@ -87,7 +87,7 @@ export const calculateStats = (data) => {
   // Runtime stats - only count movies with valid runtime values
   const moviesWithRuntime = data.filter(m => m.runtimeMins && m.runtimeMins > 0);
   const hasRuntimeData = moviesWithRuntime.length > 0;
-  const avgRuntime = hasRuntimeData
+  const averageRuntime = hasRuntimeData
     ? (moviesWithRuntime.reduce((sum, m) => sum + m.runtimeMins, 0) / moviesWithRuntime.length).toFixed(0)
     : null;
   const totalHoursWatched = hasRuntimeData
@@ -137,9 +137,11 @@ export const calculateStats = (data) => {
     }
   });
 
-  const favoriteGenreDirectorPair = Object.entries(directorGenreMap)
-    .sort((a, b) => b[1] - a[1])
-    [0];
+  const favoriteGenreDirectorPair = Object.entries(directorGenreMap).length > 0
+    ? Object.entries(directorGenreMap)
+        .sort((a, b) => b[1] - a[1])
+        [0]
+    : null;
 
   return {
     totalMovies,
