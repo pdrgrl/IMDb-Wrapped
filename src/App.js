@@ -152,7 +152,7 @@ function App() {
                       </select>
                     </div>
                   )}
-                  <WrappedReport stats={stats} insights={insights} />
+                  <WrappedReport stats={stats} insights={insights} selectedYear={selectedYear} />
                 </>
               )}
             </>
