@@ -105,7 +105,10 @@ export const generateInsights = async (stats, retryCount = 0) => {
     const data = await response.json();
     const content = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
-    return parseInsights(content);
+    console.log('Raw API response:', content); // Debug log
+    const parsed = parseInsights(content);
+    console.log('Parsed insights:', parsed); // Debug log
+    return parsed;
   } catch (error) {
     console.warn('Gemini API error, using fallback insights:', error.message);
     return getFallbackInsights(stats);
@@ -141,50 +144,39 @@ const createPrompt = (stats) => {
     ? `${Math.abs(ratingDifference)} points HARSHER than IMDb average`
     : `${Math.abs(ratingDifference)} points MORE GENEROUS than IMDb average`;
 
-  return `You are a witty movie critic analyzing someone's IMDb watch history. Provide 4-5 specific, entertaining, and DETAILED insights about their movie taste and patterns. Each insight should be 2-3 sentences long, be personal, reference actual films when possible, and make observations that feel genuine and insightful.
+  return `You are a witty movie critic. Write exactly 5 detailed insights about this person's movie taste. IMPORTANT: Each insight MUST be 3-4 complete sentences. Make them witty, specific, reference actual film titles, and use **bold** for emphasis and *italics* for nuance.
 
-DATA SUMMARY:
+Format: Start each insight with a number followed by a period (1. 2. 3. etc) then write the FULL insight.
+
+DATA:
 📊 Total movies: ${totalMovies}
-⭐ Your average rating: ${averageRating}/10
-📈 IMDb average: ${avgImdbRating}/10 (You're ${comparisonText})
-🎯 Most common rating: ${mostCommonRating}/10
-⏱️ Hours watched: ${totalHoursWatched || 'N/A'} (${totalHoursWatched ? ((totalHoursWatched / 24).toFixed(1)) : 'N/A'} full days)
+⭐ Your avg: ${averageRating}/10 | IMDb avg: ${avgImdbRating}/10 (${comparisonText})
+🎬 Top genres: ${genreList}
+🎥 Top directors: ${directorList}
+⭐ Most voted: ${mostVotedList}
+🏆 Highest rated: ${topRatedList}
+📅 Eras: ${decadeList}
+📺 Mix: ${typeList}
 
-🎬 GENRE PREFERENCES:
-${genreList}
-
-🎥 FAVORITE DIRECTORS:
-${directorList}
-
-⭐ MOST VOTED FILMS YOU WATCHED:
-${mostVotedList}
-
-🏆 HIGHEST RATED (8+/10):
-${topRatedList}
-
-📅 FAVORITE ERAS:
-${decadeList}
-
-📺 CONTENT MIX:
-${typeList}
-
-🔍 YOUR TASTE PROFILE:
-- Tendency: ${ratingTendency} rater
-- Compared to IMDb: ${comparisonText}
-
-Now write 4-5 DETAILED insights. Be witty, specific, entertaining, and make each insight 2-3 sentences. Use **bold** for emphasis, *italics* for nuance. Format each on a new line starting with a number (1. 2. 3. etc) followed by the FULL insight paragraph, not just a phrase.`;
+Now write 5 insights with 3-4 sentences each. Be specific and entertaining:`;
 };
 
 const parseInsights = (content) => {
-  // Split by numbered items (1. 2. 3. etc)
-  const insightMatches = content.match(/\d+\.\s*(.+?)(?=\n\d+\.|$)/gs);
+  // Remove extra whitespace and normalize
+  let normalized = content.trim();
+  
+  // Split by numbered patterns (1. 2. 3. etc) but keep the numbers
+  const parts = normalized.split(/(?=\d+\.\s)/);
+  
   const insights = [];
-
-  if (insightMatches) {
-    for (const match of insightMatches) {
-      // Extract the text after the number
-      const text = match.replace(/^\d+\.\s*/, '').trim();
-      if (text.length > 0) {
+  
+  for (const part of parts) {
+    // Match number at start
+    const match = part.match(/^(\d+\.\s*)(.+)$/s);
+    if (match && match[2]) {
+      const text = match[2].trim();
+      // Only add if there's substantial content (at least 50 characters)
+      if (text.length > 50) {
         insights.push({
           text,
           emoji: pickEmoji(text)
@@ -192,7 +184,10 @@ const parseInsights = (content) => {
       }
     }
   }
-
+  
+  // Log for debugging
+  console.log(`Parsed ${insights.length} insights from content`);
+  
   return insights.slice(0, 5);
 };
 
@@ -215,21 +210,21 @@ const getFallbackInsights = (stats) => {
   const insights = [];
 
   insights.push({
-    text: `You've watched **${stats.totalMovies}** movies - that's ${stats.totalHoursWatched ? '**' + stats.totalHoursWatched + ' hours**' : 'serious dedication'}! Your commitment to cinema is evident in the breadth and depth of your watch history. 🎬`,
+    text: `You've watched **${stats.totalMovies}** films totaling **${stats.totalHoursWatched}** hours. That's ${stats.totalHoursWatched ? '**' + (stats.totalHoursWatched / 24).toFixed(1) + ' full days**' : 'impressive dedication'}! Your commitment to cinema is clearly reflected in the breadth and depth of your watch history. Most viewers don't accumulate this kind of viewing experience.`,
     emoji: '🎬'
   });
 
   if (stats.topGenres?.[0]) {
     insights.push({
-      text: `**${stats.topGenres[0].name}** is clearly your favorite genre with **${stats.topGenres[0].count}** films watched. This demonstrates a strong preference for the storytelling and themes that define this category.`,
+      text: `**${stats.topGenres[0].name}** dominates your watchlist with **${stats.topGenres[0].count}** films. This demonstrates a strong, consistent preference for the storytelling approaches and themes that define this category. You've clearly found a niche that speaks to your viewing preferences.`,
       emoji: '🎯'
     });
   }
 
   if (stats.harsherThanAverage !== undefined) {
     const msg = stats.harsherThanAverage
-      ? `You're a **tough critic** - **${Math.abs(stats.ratingDifference)}** points harsher than the IMDb average. You have exacting standards and aren't afraid to call out films that don't meet your expectations.`
-      : `You're **more generous** than IMDb - **${Math.abs(stats.ratingDifference)}** points higher on average. You appreciate the art of filmmaking and often find value in films that others might overlook.`;
+      ? `You're a **tough critic** - rating films **${Math.abs(stats.ratingDifference)}** points lower than the IMDb average. You have exacting standards and aren't afraid to penalize films that don't meet your expectations. Your low ratings are hard-earned badges of honor for truly great films.`
+      : `You're **more generous** than most viewers - your ratings average **${Math.abs(stats.ratingDifference)}** points higher than IMDb. You appreciate the art and effort in filmmaking, often finding value in films that others might overlook. This generosity doesn't mean low standards; it means you understand nuance.`;
     insights.push({
       text: msg,
       emoji: '⭐'
@@ -238,14 +233,14 @@ const getFallbackInsights = (stats) => {
 
   if (stats.topDirectors?.[0]) {
     insights.push({
-      text: `**${stats.topDirectors[0].name}** is your favorite director with **${stats.topDirectors[0].count}** films in your watchlist. This shows you're drawn to their distinctive style and vision.`,
+      text: `**${stats.topDirectors[0].name}** is your clear favorite director with **${stats.topDirectors[0].count}** films in your watchlist. You're drawn to their distinctive style and recurring themes. This loyalty to a filmmaker shows you appreciate auteur-driven cinema and consistent vision.`,
       emoji: '🎥'
     });
   }
 
   if (stats.ratingTendency) {
     insights.push({
-      text: `Your *${stats.ratingTendency.toLowerCase()}* rating pattern shows an average of **${stats.averageRating}/10**. This reflects your overall approach to rating films and your viewing preferences over time.`,
+      text: `Your *${stats.ratingTendency.toLowerCase()}* rating tendency manifests in an average score of **${stats.averageRating}/10**. This pattern reveals your overall approach to evaluating films and reflects your consistent viewing preferences over time. You're predictable in the best way - your ratings tell a coherent story.`,
       emoji: '📊'
     });
   }
