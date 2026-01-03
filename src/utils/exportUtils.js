@@ -1,7 +1,6 @@
 /**
  * Export utilities for PDF and image generation
  * Uses html2canvas + jsPDF (already in dependencies)
- * Fixes brightness issues by removing box-shadows and using precise color settings
  */
 
 export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') => {
@@ -9,49 +8,27 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
     const element = document.getElementById(elementId);
     if (!element) throw new Error(`Element with id "${elementId}" not found`);
 
-    // Clone the element and detach it from DOM to avoid selector issues
-    const clone = element.cloneNode(true);
-    // Remove any IDs that might cause conflicts
-    clone.removeAttribute('id');
-    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-
-    // CRITICAL: Remove box-shadows to prevent grey/blown out areas
-    clone.querySelectorAll('*').forEach(el => {
+    // Store original box-shadows to restore later
+    const originalShadows = new Map();
+    
+    // Remove box-shadows (not supported by html2canvas)
+    element.querySelectorAll('*').forEach(el => {
+      originalShadows.set(el, el.style.boxShadow);
       el.style.boxShadow = 'none !important';
-      el.style.filter = 'none';
-      el.style.textShadow = 'none !important';
     });
-
-    // Create a temporary container (not added to DOM)
-    const exportContainer = document.createElement('div');
-    exportContainer.style.cssText = `
-      position: fixed;
-      top: -9999px;
-      left: -9999px;
-      width: auto;
-      background: #1a1a1a;
-      color: #ffffff;
-      padding: 40px;
-      border-radius: 8px;
-      z-index: -1;
-    `;
-    exportContainer.appendChild(clone);
-    document.body.appendChild(exportContainer);
 
     try {
       // Dynamic import to reduce bundle size
       const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(exportContainer, {
-        backgroundColor: '#1a1a1a',
+      
+      // Capture the element AS-IS with its actual computed styles
+      const canvas = await html2canvas(element, {
         scale: 2,
         logging: false,
         useCORS: true,
         allowTaint: true,
-        windowWidth: exportContainer.offsetWidth,
-        windowHeight: exportContainer.offsetHeight,
-        // Ensure accurate color rendering
+        // Do NOT set backgroundColor - let it use the element's actual background
         imageTimeout: 0,
-        removeContainer: true,
       });
 
       // Convert to data URL and download
@@ -60,8 +37,10 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
       link.download = filename;
       link.click();
     } finally {
-      // Clean up the temporary container
-      document.body.removeChild(exportContainer);
+      // Restore original box-shadows
+      originalShadows.forEach((shadow, el) => {
+        el.style.boxShadow = shadow;
+      });
     }
   } catch (error) {
     console.error('Image export error:', error.message);
@@ -74,63 +53,28 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
     const element = document.getElementById(elementId);
     if (!element) throw new Error(`Element with id "${elementId}" not found`);
 
-    // Clone the element and detach it from DOM
-    const clone = element.cloneNode(true);
-    // Remove any IDs that might cause conflicts
-    clone.removeAttribute('id');
-    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-
-    // CRITICAL: Remove box-shadows and filters to prevent grey/blown out areas
-    clone.querySelectorAll('*').forEach(el => {
+    // Store original box-shadows to restore later
+    const originalShadows = new Map();
+    
+    // Remove box-shadows (not supported by html2canvas)
+    element.querySelectorAll('*').forEach(el => {
+      originalShadows.set(el, el.style.boxShadow);
       el.style.boxShadow = 'none !important';
-      el.style.filter = 'none';
-      el.style.textShadow = 'none !important';
     });
-
-    // Fix text color for exports
-    clone.querySelectorAll('*').forEach(el => {
-      const computedStyle = window.getComputedStyle(el);
-      // Force readable colors for exports
-      if (
-        computedStyle.color === 'rgba(0, 0, 0, 0)' ||
-        computedStyle.color === 'transparent' ||
-        !computedStyle.color
-      ) {
-        el.style.color = '#ffffff';
-      }
-    });
-
-    // Create a temporary container (not added to DOM)
-    const exportContainer = document.createElement('div');
-    exportContainer.style.cssText = `
-      position: fixed;
-      top: -9999px;
-      left: -9999px;
-      width: auto;
-      background: #1a1a1a;
-      color: #ffffff;
-      padding: 40px;
-      z-index: -1;
-    `;
-    exportContainer.appendChild(clone);
-    document.body.appendChild(exportContainer);
 
     try {
       // Import both dependencies
       const html2canvas = (await import('html2canvas')).default;
       const jsPDF = (await import('jspdf')).jsPDF;
 
-      // Step 1: Convert element to canvas
-      const canvas = await html2canvas(exportContainer, {
-        backgroundColor: '#1a1a1a',
+      // Step 1: Convert element to canvas AS-IS with its actual computed styles
+      const canvas = await html2canvas(element, {
         scale: 2,
         logging: false,
         useCORS: true,
         allowTaint: true,
-        windowWidth: exportContainer.offsetWidth,
-        windowHeight: exportContainer.offsetHeight,
+        // Do NOT set backgroundColor - let it use the element's actual background
         imageTimeout: 0,
-        removeContainer: true,
       });
 
       // Step 2: Get canvas dimensions
@@ -158,8 +102,10 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
       // Step 5: Save
       pdf.save(filename);
     } finally {
-      // Clean up the temporary container
-      document.body.removeChild(exportContainer);
+      // Restore original box-shadows
+      originalShadows.forEach((shadow, el) => {
+        el.style.boxShadow = shadow;
+      });
     }
   } catch (error) {
     console.error('PDF export error:', error.message);
