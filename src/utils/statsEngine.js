@@ -67,10 +67,21 @@ export const calculateStats = (data) => {
 
   // Runtime stats - only count movies with valid runtime values
   const moviesWithRuntime = data.filter(m => m.runtimeMins && m.runtimeMins > 0);
-  const avgRuntime =
-    moviesWithRuntime.length > 0
-      ? (moviesWithRuntime.reduce((sum, m) => sum + m.runtimeMins, 0) / moviesWithRuntime.length).toFixed(0)
-      : 0;
+  const hasRuntimeData = moviesWithRuntime.length > 0;
+  const avgRuntime = hasRuntimeData
+    ? (moviesWithRuntime.reduce((sum, m) => sum + m.runtimeMins, 0) / moviesWithRuntime.length).toFixed(0)
+    : null;
+
+  // Content type breakdown (Movies vs TV Series vs TV Episodes)
+  const typeMap = {};
+  data.forEach(movie => {
+    const type = movie.titleType || 'Movie';
+    typeMap[type] = (typeMap[type] || 0) + 1;
+  });
+
+  const contentTypes = Object.entries(typeMap)
+    .sort((a, b) => b[1] - a[1])
+    .map(([type, count]) => ({ type, count }));
 
   return {
     totalMovies,
@@ -81,7 +92,9 @@ export const calculateStats = (data) => {
     ratingDistribution,
     yearStats,
     topDirectors,
-    averageRuntime: avgRuntime,
+    averageRuntime: avgRuntime, // null if no runtime data
+    hasRuntimeData,
+    contentTypes,
   };
 };
 
@@ -94,5 +107,7 @@ const getDefaultStats = () => ({
   ratingDistribution: {},
   yearStats: [],
   topDirectors: [],
-  averageRuntime: 0,
+  averageRuntime: null,
+  hasRuntimeData: false,
+  contentTypes: [],
 });
