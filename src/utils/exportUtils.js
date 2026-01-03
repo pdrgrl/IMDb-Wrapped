@@ -1,6 +1,7 @@
 /**
  * Export utilities for PDF and image generation
  * Uses html2canvas + jsPDF (already in dependencies)
+ * Fixes brightness issues by removing box-shadows and using accurate color preservation
  */
 
 export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') => {
@@ -14,6 +15,13 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
     clone.removeAttribute('id');
     clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
 
+    // CRITICAL: Remove box-shadows to prevent grey/blown out areas
+    clone.querySelectorAll('*').forEach(el => {
+      el.style.boxShadow = 'none !important';
+      el.style.filter = 'none';
+      el.style.textShadow = 'none !important';
+    });
+
     // Create a temporary container (not added to DOM)
     const exportContainer = document.createElement('div');
     exportContainer.style.cssText = `
@@ -21,7 +29,8 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
       top: -9999px;
       left: -9999px;
       width: auto;
-      background: white;
+      background: #0f0f0f;
+      color: #ffffff;
       padding: 40px;
       border-radius: 8px;
       z-index: -1;
@@ -33,12 +42,38 @@ export const exportAsImage = async (elementId, filename = 'imdb-wrapped.png') =>
       // Dynamic import to reduce bundle size
       const html2canvas = (await import('html2canvas')).default;
       const canvas = await html2canvas(exportContainer, {
-        backgroundColor: '#ffffff',
+        backgroundColor: '#0f0f0f',
         scale: 2,
         logging: false,
         useCORS: true,
         allowTaint: true,
+        windowWidth: exportContainer.offsetWidth,
+        windowHeight: exportContainer.offsetHeight,
+        // Ensure accurate color rendering
+        imageTimeout: 0,
+        removeContainer: true,
       });
+
+      // Adjust canvas if needed for brightness correction
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        // Get image data to verify colors aren't blown out
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+
+        // Check if image is too bright (average above 180)
+        let avgBrightness = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          avgBrightness += (data[i] + data[i + 1] + data[i + 2]) / 3;
+        }
+        avgBrightness /= (data.length / 4);
+
+        // If too bright, apply slight darkening filter
+        if (avgBrightness > 200) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      }
 
       const link = document.createElement('a');
       link.href = canvas.toDataURL('image/png');
@@ -65,6 +100,13 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
     clone.removeAttribute('id');
     clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
 
+    // CRITICAL: Remove box-shadows and filters to prevent grey/blown out areas
+    clone.querySelectorAll('*').forEach(el => {
+      el.style.boxShadow = 'none !important';
+      el.style.filter = 'none';
+      el.style.textShadow = 'none !important';
+    });
+
     // Fix text color for exports
     clone.querySelectorAll('*').forEach(el => {
       const computedStyle = window.getComputedStyle(el);
@@ -74,7 +116,7 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
         computedStyle.color === 'transparent' ||
         !computedStyle.color
       ) {
-        el.style.color = '#000';
+        el.style.color = '#ffffff';
       }
     });
 
@@ -85,9 +127,9 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
       top: -9999px;
       left: -9999px;
       width: auto;
-      background: white;
+      background: #0f0f0f;
+      color: #ffffff;
       padding: 40px;
-      color: #000;
       z-index: -1;
     `;
     exportContainer.appendChild(clone);
@@ -100,11 +142,15 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
 
       // Step 1: Convert element to canvas
       const canvas = await html2canvas(exportContainer, {
-        backgroundColor: '#ffffff',
+        backgroundColor: '#0f0f0f',
         scale: 2,
         logging: false,
         useCORS: true,
         allowTaint: true,
+        windowWidth: exportContainer.offsetWidth,
+        windowHeight: exportContainer.offsetHeight,
+        imageTimeout: 0,
+        removeContainer: true,
       });
 
       // Step 2: Get canvas dimensions
