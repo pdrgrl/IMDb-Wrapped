@@ -1,6 +1,6 @@
 /**
  * Statistics Engine for IMDb data
- * Calculates all wrapped statistics
+ * Calculates comprehensive wrapped statistics with advanced analytics
  */
 
 export const calculateStats = (data) => {
@@ -15,6 +15,12 @@ export const calculateStats = (data) => {
   const lowestRated = [...data]
     .filter(m => m.rating && m.rating > 0)
     .sort((a, b) => a.rating - b.rating)[0];
+
+  // IMDB Rating Analysis (Your Rating vs IMDb Average)
+  const imdbComparison = data.filter(m => m.imdbRating > 0);
+  const avgImdbRating = (imdbComparison.reduce((sum, m) => sum + m.imdbRating, 0) / imdbComparison.length).toFixed(1);
+  const ratingDifference = (averageRating - avgImdbRating).toFixed(1);
+  const harsherThanAverage = ratingDifference < 0;
 
   // Genre stats
   const genreMap = {};
@@ -37,7 +43,20 @@ export const calculateStats = (data) => {
     ratingDistribution[i] = data.filter(m => m.rating === i).length;
   }
 
-  // Year stats
+  // Decade analysis (Release Date)
+  const decadeMap = {};
+  data.forEach(movie => {
+    if (movie.year) {
+      const decade = Math.floor(movie.year / 10) * 10;
+      decadeMap[decade] = (decadeMap[decade] || 0) + 1;
+    }
+  });
+
+  const decadeStats = Object.entries(decadeMap)
+    .sort((a, b) => b[0] - a[0])
+    .map(([decade, count]) => ({ decade: parseInt(decade), count }));
+
+  // Year stats (when you watched - Date Rated)
   const yearMap = {};
   data.forEach(movie => {
     if (movie.year) {
@@ -71,8 +90,11 @@ export const calculateStats = (data) => {
   const avgRuntime = hasRuntimeData
     ? (moviesWithRuntime.reduce((sum, m) => sum + m.runtimeMins, 0) / moviesWithRuntime.length).toFixed(0)
     : null;
+  const totalHoursWatched = hasRuntimeData
+    ? (moviesWithRuntime.reduce((sum, m) => sum + m.runtimeMins, 0) / 60).toFixed(1)
+    : null;
 
-  // Content type breakdown (Movies vs TV Series vs TV Episodes)
+  // Content type breakdown
   const typeMap = {};
   data.forEach(movie => {
     const type = movie.titleType || 'Movie';
@@ -83,6 +105,42 @@ export const calculateStats = (data) => {
     .sort((a, b) => b[1] - a[1])
     .map(([type, count]) => ({ type, count }));
 
+  // Most voted movies (popularity analysis)
+  const mostVoted = [...data]
+    .filter(m => m.numVotes)
+    .sort((a, b) => parseInt(b.numVotes) - parseInt(a.numVotes))
+    .slice(0, 5)
+    .map(m => ({ title: m.title, votes: parseInt(m.numVotes), yourRating: m.rating }));
+
+  // Top rated movies
+  const topRatedMovies = [...data]
+    .filter(m => m.rating >= 8)
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, 10)
+    .map(m => ({ title: m.title, rating: m.rating, imdbRating: m.imdbRating }));
+
+  // Rating patterns
+  const ratedMoviesCount = data.filter(m => m.rating > 0).length;
+  const mostCommonRating = getMostCommonRating(data);
+  const ratingTendency = averageRating >= 7 ? 'Generous' : averageRating >= 5 ? 'Balanced' : 'Critical';
+
+  // Director + Genre combo analysis
+  const directorGenreMap = {};
+  data.forEach(movie => {
+    if (movie.directors && movie.genres) {
+      movie.directors.forEach(director => {
+        movie.genres.forEach(genre => {
+          const key = `${director}|${genre}`;
+          directorGenreMap[key] = (directorGenreMap[key] || 0) + 1;
+        });
+      });
+    }
+  });
+
+  const favoriteGenreDirectorPair = Object.entries(directorGenreMap)
+    .sort((a, b) => b[1] - a[1])
+    [0];
+
   return {
     totalMovies,
     averageRating,
@@ -92,10 +150,41 @@ export const calculateStats = (data) => {
     ratingDistribution,
     yearStats,
     topDirectors,
-    averageRuntime: avgRuntime, // null if no runtime data
+    averageRuntime,
     hasRuntimeData,
+    totalHoursWatched,
     contentTypes,
+    // New advanced stats
+    avgImdbRating,
+    ratingDifference,
+    harsherThanAverage,
+    decadeStats,
+    mostVoted,
+    topRatedMovies,
+    ratingTendency,
+    mostCommonRating,
+    ratedMoviesCount,
+    favoriteGenreDirectorPair,
   };
+};
+
+const getMostCommonRating = (data) => {
+  const ratingCounts = {};
+  data.forEach(m => {
+    if (m.rating > 0) {
+      ratingCounts[m.rating] = (ratingCounts[m.rating] || 0) + 1;
+    }
+  });
+
+  let maxCount = 0;
+  let mostCommon = 0;
+  for (const [rating, count] of Object.entries(ratingCounts)) {
+    if (count > maxCount) {
+      maxCount = count;
+      mostCommon = parseInt(rating);
+    }
+  }
+  return mostCommon;
 };
 
 const getDefaultStats = () => ({
@@ -109,5 +198,16 @@ const getDefaultStats = () => ({
   topDirectors: [],
   averageRuntime: null,
   hasRuntimeData: false,
+  totalHoursWatched: null,
   contentTypes: [],
+  avgImdbRating: 0,
+  ratingDifference: 0,
+  harsherThanAverage: false,
+  decadeStats: [],
+  mostVoted: [],
+  topRatedMovies: [],
+  ratingTendency: 'Balanced',
+  mostCommonRating: 0,
+  ratedMoviesCount: 0,
+  favoriteGenreDirectorPair: null,
 });
