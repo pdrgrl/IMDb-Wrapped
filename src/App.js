@@ -4,6 +4,7 @@ import WrappedReport from './components/WrappedReport';
 import LoadingScreen from './components/LoadingScreen';
 import { calculateStats } from './utils/statsEngine';
 import { generateInsights } from './utils/geminiAPI';
+import { extractYearsFromData } from './utils/csvParser';
 import './App.css';
 
 function App() {
@@ -12,7 +13,8 @@ function App() {
   const [insights, setInsights] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear() - 1); // Default to 2025
+  const [availableYears, setAvailableYears] = useState([]);
+  const [selectedYear, setSelectedYear] = useState(null);
 
   // Use useCallback to memoize processData
   const processData = useCallback(
@@ -21,11 +23,27 @@ function App() {
       setError(null);
 
       try {
+        // Extract available years from data
+        const years = extractYearsFromData(movieData);
+        setAvailableYears(years);
+
+        // Set default to first (most recent) year
+        const defaultYear = years.length > 0 ? years[0] : null;
+        setSelectedYear(defaultYear);
+
+        if (!defaultYear) {
+          setError('No valid dates found in your CSV.');
+          setStats(null);
+          setInsights([]);
+          setLoading(false);
+          return;
+        }
+
         // Filter data by selected year
-        const filteredData = movieData.filter(movie => movie.year === selectedYear);
+        const filteredData = movieData.filter(movie => movie.ratedYear === defaultYear);
 
         if (filteredData.length === 0) {
-          setError(`No movies found for ${selectedYear}. Try a different year.`);
+          setError(`No ratings found for ${defaultYear}.`);
           setStats(null);
           setInsights([]);
           setLoading(false);
@@ -50,7 +68,7 @@ function App() {
         setLoading(false);
       }
     },
-    [selectedYear]
+    []
   );
 
   useEffect(() => {
@@ -59,8 +77,40 @@ function App() {
     }
   }, [data, processData]);
 
-  const handleYearChange = (year) => {
+  const handleYearChange = async (year) => {
     setSelectedYear(year);
+    setLoading(true);
+    setError(null);
+
+    try {
+      // Filter data by selected year
+      const filteredData = data.filter(movie => movie.ratedYear === year);
+
+      if (filteredData.length === 0) {
+        setError(`No ratings found for ${year}.`);
+        setStats(null);
+        setInsights([]);
+        setLoading(false);
+        return;
+      }
+
+      // Calculate statistics
+      const calculatedStats = calculateStats(filteredData);
+      setStats(calculatedStats);
+
+      // Generate AI insights
+      try {
+        const aiInsights = await generateInsights(calculatedStats);
+        setInsights(aiInsights || []);
+      } catch (apiError) {
+        console.warn('API insights unavailable:', apiError.message);
+        setInsights([]);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -69,7 +119,7 @@ function App() {
 
       <div className="app-container">
         <div className="app-header">
-          <h1>🎬 IMDb Wrapped {selectedYear}</h1>
+          <h1>🎬 IMDb Wrapped {selectedYear || 'Loading...'}</h1>
           <p>Discover your movie-watching journey</p>
         </div>
 
@@ -83,23 +133,25 @@ function App() {
                   <strong>Error:</strong> {error}
                 </div>
               )}
-              {stats && (
+              {stats && availableYears.length > 0 && (
                 <>
-                  <div className="year-selector">
-                    <label htmlFor="year-select">Select Year:</label>
-                    <select
-                      id="year-select"
-                      value={selectedYear}
-                      onChange={(e) => handleYearChange(parseInt(e.target.value))}
-                      disabled={loading}
-                    >
-                      {[2023, 2024, 2025, 2026, 2027].map(year => (
-                        <option key={year} value={year}>
-                          {year}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  {availableYears.length > 1 && (
+                    <div className="year-selector">
+                      <label htmlFor="year-select">Select Year:</label>
+                      <select
+                        id="year-select"
+                        value={selectedYear}
+                        onChange={(e) => handleYearChange(parseInt(e.target.value))}
+                        disabled={loading}
+                      >
+                        {availableYears.map(year => (
+                          <option key={year} value={year}>
+                            {year}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                   <WrappedReport stats={stats} insights={insights} />
                 </>
               )}
