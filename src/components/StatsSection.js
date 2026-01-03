@@ -118,7 +118,7 @@ const StatsSection = ({ stats }) => {
             {filteredDecades.slice(0, 5).map((decade, idx) => (
               <div key={idx} className="decade-card">
                 <div className="decade-label">{decade.decade}s</div>
-                <div className="decade-count">{decade.count} films</div>
+                <div className="decade-count">{decade.count} {decade.count === 1 ? 'title' : 'titles'}</div>
               </div>
             ))}
           </div>
@@ -173,7 +173,7 @@ const StatsSection = ({ stats }) => {
               <div key={idx} className="director-item">
                 <div className="director-rank">#{idx + 1}</div>
                 <span className="director-name">{director.name}</span>
-                <span className="director-count">{director.count} films</span>
+                <span className="director-count">{director.count} {director.count === 1 ? 'title' : 'titles'}</span>
               </div>
             ))}
           </div>
