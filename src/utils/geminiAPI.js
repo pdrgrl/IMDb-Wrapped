@@ -172,7 +172,7 @@ ${typeList}
 - Tendency: ${ratingTendency} rater
 - Compared to IMDb: ${comparisonText}
 
-Now write 4-5 punchy insights. Be witty, specific, and entertaining. Format each on a new line starting with a number (1. 2. 3. etc)`;
+Now write 4-5 punchy insights. Be witty, specific, and entertaining. Use **bold** for emphasis, *italics* for nuance, and format each on a new line starting with a number (1. 2. 3. etc)`;
 };
 
 const parseInsights = (content) => {
@@ -180,7 +180,7 @@ const parseInsights = (content) => {
   const insights = [];
 
   for (const line of lines) {
-    // Match lines starting with numbers or bullets
+    // Match lines starting with numbers or bullets - PRESERVE the full text with markdown
     const match = line.match(/^\d+\.\s*(.+)$|^[-*]\s*(.+)$/);
     if (match) {
       const text = (match[1] || match[2]).trim();
@@ -213,21 +213,21 @@ const getFallbackInsights = (stats) => {
   const insights = [];
 
   insights.push({
-    text: `You've watched ${stats.totalMovies} movies - that's ${stats.totalHoursWatched ? stats.totalHoursWatched + ' hours' : 'serious dedication'}! 🎬`,
+    text: `You've watched **${stats.totalMovies}** movies - that's ${stats.totalHoursWatched ? '**' + stats.totalHoursWatched + ' hours**' : 'serious dedication'}! 🎬`,
     emoji: '🎬'
   });
 
   if (stats.topGenres?.[0]) {
     insights.push({
-      text: `${stats.topGenres[0].name} is your favorite genre with ${stats.topGenres[0].count} films watched.`,
+      text: `**${stats.topGenres[0].name}** is your favorite genre with **${stats.topGenres[0].count}** films watched.`,
       emoji: '🎯'
     });
   }
 
   if (stats.harsherThanAverage !== undefined) {
     const msg = stats.harsherThanAverage
-      ? `You're a tough critic - ${Math.abs(stats.ratingDifference)} points harsher than IMDb average.`
-      : `You're more generous than IMDb - ${Math.abs(stats.ratingDifference)} points higher on average.`;
+      ? `You're a tough critic - **${Math.abs(stats.ratingDifference)}** points harsher than IMDb average.`
+      : `You're more generous than IMDb - **${Math.abs(stats.ratingDifference)}** points higher on average.`;
     insights.push({
       text: msg,
       emoji: '⭐'
@@ -236,14 +236,14 @@ const getFallbackInsights = (stats) => {
 
   if (stats.topDirectors?.[0]) {
     insights.push({
-      text: `${stats.topDirectors[0].name} is your favorite director with ${stats.topDirectors[0].count} films.`,
+      text: `**${stats.topDirectors[0].name}** is your favorite director with **${stats.topDirectors[0].count}** films.`,
       emoji: '🎥'
     });
   }
 
   if (stats.ratingTendency) {
     insights.push({
-      text: `Your ${stats.ratingTendency.toLowerCase()} rating pattern: average ${stats.averageRating}/10.`,
+      text: `Your *${stats.ratingTendency.toLowerCase()}* rating pattern: average **${stats.averageRating}/10**.`,
       emoji: '📊'
     });
   }
