@@ -1,376 +1,97 @@
-.stats-section {
-  margin-bottom: 50px;
+/* Details page blocks: open sections separated by space and a hairline. */
+.report-block {
+  padding: 40px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Type emoji styling */
-.type-emoji {
-  margin-right: 6px;
-  font-size: 1.1em;
-  line-height: 1;
-}
-
-.extreme-title .type-emoji {
-  font-size: 1.2em;
-  margin-right: 8px;
-}
-
-.movie-title .type-emoji {
-  font-size: 1em;
-  margin-right: 6px;
-}
-
-/* Core Stats Grid */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
-  margin-bottom: 40px;
-}
-
-/* IMDb Comparison Section */
-/* No box: the cards inside carry the grouping. */
-.comparison-section {
-  margin-bottom: 48px;
-}
-
-.comparison-section h3 {
-  color: #f4f4f4;
-  margin-bottom: 20px;
-  font-size: 1.3rem;
-}
-
-.comparison-intro {
-  margin: -8px 0 20px;
+.block-title {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
   color: #b8b8b8;
-  line-height: 1.5;
 }
 
-.comparison-cards {
+/* The numbers: one row of figures, wrapping on small screens. */
+.numbers {
+  margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 15px;
+  gap: 28px 32px;
 }
 
-.comparison-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 20px;
-  text-align: center;
+.number {
+  display: flex;
+  flex-direction: column;
 }
 
-.comparison-card.imdb-rating {
-  border-color: rgba(100, 150, 200, 0.4);
+.number dt {
+  order: 1;
+  font-size: 0.9rem;
+  color: #b8b8b8;
 }
 
-.comparison-card.difference .comparison-value {
+.number-value {
+  order: 0;
+  margin: 0 0 6px;
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  line-height: 1;
+  color: #f4f4f4;
+  font-variant-numeric: tabular-nums;
+}
+
+.number-value.is-accent {
   color: #ffd700;
 }
 
-.comparison-card.difference {
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.comparison-card.harsher {
-  background: rgba(255, 100, 100, 0.08);
-}
-
-.comparison-card.generous {
-  background: rgba(100, 200, 100, 0.08);
-}
-
-.comparison-label {
-  color: #b8b8b8;
+.number-note {
+  order: 2;
+  margin: 4px 0 0;
   font-size: 0.85rem;
-  margin-bottom: 8px;
+  color: #a8a8a8;
 }
 
-.comparison-value {
+/* Two columns that stack on phones. */
+.report-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 32px 48px;
+}
+
+.ranked {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: ranked;
+}
+
+.ranked li {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  counter-increment: ranked;
+}
+
+.ranked li::before {
+  content: counter(ranked);
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #ffd700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranked-name {
   color: #f4f4f4;
-  font-size: 2.2rem;
-  font-weight: 900;
-  line-height: 1;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.comparison-subtitle {
+.ranked-count {
   color: #a8a8a8;
   font-size: 0.85rem;
-  margin-top: 8px;
-}
-
-/* Extremes Section */
-.extremes-section {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-  margin-bottom: 40px;
-}
-
-.extreme-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 25px;
-}
-
-.extreme-card.lowest {
-}
-
-.extreme-label {
-  color: #b8b8b8;
-  font-size: 0.9rem;
-  margin-bottom: 8px;
-  font-weight: 600;
-}
-
-.extreme-title {
-  color: #ffffff;
-  font-size: 1.1rem;
-  font-weight: 600;
-  margin-bottom: 10px;
-  line-height: 1.4;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.extreme-rating {
-  color: #f4f4f4;
-  font-size: 1.8rem;
-  font-weight: 700;
-}
-
-/* Content Types Section */
-/* No box: the cards inside carry the grouping. */
-.content-types-section {
-  margin-bottom: 48px;
-}
-
-.content-types-section h3 {
-  color: #f4f4f4;
-  margin-bottom: 20px;
-  font-size: 1.3rem;
-}
-
-.content-types-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 15px;
-}
-
-.content-type-card {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 20px;
-  text-align: center;
-}
-
-.content-type-icon {
-  font-size: 2rem;
-  margin-bottom: 8px;
-  display: block;
-}
-
-.type-label {
-  color: #ffffff;
-  font-size: 0.9rem;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.type-count {
-  color: #f4f4f4;
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-/* Charts Container */
-.charts-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 30px;
-  margin-bottom: 40px;
-}
-
-/* Decades Section */
-/* No box: the cards inside carry the grouping. */
-.decades-section {
-  margin-bottom: 48px;
-}
-
-.decades-section h3 {
-  color: #f4f4f4;
-  margin-bottom: 20px;
-  font-size: 1.3rem;
-}
-
-.decades-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 15px;
-}
-
-.decade-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 15px;
-  text-align: center;
-}
-
-.decade-label {
-  color: #f4f4f4;
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin-bottom: 5px;
-}
-
-.decade-count {
-  color: #b8b8b8;
-  font-size: 0.85rem;
-}
-
-/* Top Rated Movies Section */
-/* No box: the cards inside carry the grouping. */
-.popular-movies-section {
-  margin-bottom: 48px;
-}
-
-.popular-movies-section h3 {
-  color: #f4f4f4;
-  margin-bottom: 20px;
-  font-size: 1.3rem;
-}
-
-.popular-movies-list {
-  display: grid;
-  gap: 12px;
-}
-
-.movie-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 15px;
-  padding: 15px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-}
-
-.movie-votes {
-  flex-shrink: 0;
-  color: #b8b8b8;
-  font-weight: 700;
-  font-size: 0.95rem;
-  min-width: 60px;
-}
-
-.movie-details {
-  flex: 1;
-}
-
-.movie-title {
-  color: #ffffff;
-  font-weight: 600;
-  margin-bottom: 5px;
-  line-height: 1.3;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.movie-rating {
-  color: #b8b8b8;
-  font-size: 0.85rem;
-  display: flex;
-  gap: 15px;
-}
-
-/* Directors Section - Changed to vertical */
-/* No box: the cards inside carry the grouping. */
-.directors-section {
-  margin-bottom: 48px;
-}
-
-.directors-section h3 {
-  color: #f4f4f4;
-  margin-bottom: 20px;
-  font-size: 1.3rem;
-}
-
-.directors-list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.director-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-}
-
-.director-rank {
-  color: #ffd700;
-  font-weight: 700;
-  font-size: 0.9rem;
-  min-width: 30px;
-}
-
-.director-name {
-  flex: 1;
-  font-weight: 500;
-  color: #ffffff;
-}
-
-.director-count {
-  color: #b8b8b8;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-  }
-
-  .stats-grid > :first-child:nth-last-child(odd) {
-    grid-column: span 2;
-  }
-
-  .comparison-cards {
-    grid-template-columns: 1fr;
-  }
-
-  .extremes-section {
-    grid-template-columns: 1fr;
-  }
-
-  .content-types-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .charts-container {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .directors-list {
-    grid-template-columns: 1fr;
-  }
-
-  .decades-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .movie-item {
-    flex-direction: column;
-  }
-
+  font-variant-numeric: tabular-nums;
 }

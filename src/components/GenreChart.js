@@ -6,7 +6,7 @@ const GenreChart = ({ genres }) => {
 
   return (
     <div className="chart-container">
-      <h3 className="chart-title" id="genre-chart-title">Top Genres</h3>
+      <h3 className="chart-title" id="genre-chart-title">Top genres</h3>
       <div className="chart">
         {genres.length === 0 ? (
           <p className="no-data">No genre data available</p>

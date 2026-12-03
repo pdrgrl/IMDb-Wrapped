@@ -10,7 +10,7 @@ const RatingChart = ({ distribution }) => {
 
   return (
     <div className="chart-container">
-      <h3 className="chart-title" id="rating-chart-title">Rating Distribution</h3>
+      <h3 className="chart-title" id="rating-chart-title">Your scores, 1 to 10</h3>
       {/* Screen readers get one sentence per score; the bars are visual only. */}
       <ul className="chart rating-chart chart-list" aria-labelledby="rating-chart-title">
         {ratings.map((item, idx) => (

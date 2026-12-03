@@ -17,7 +17,7 @@ const InsightsSection = ({ insights }) => {
   const isAI = !loading && insights.source === 'ai';
 
   return (
-    <section className="insights-section" aria-busy={loading} aria-labelledby="insights-title">
+    <section className="insights-section report-block" aria-busy={loading} aria-labelledby="insights-title">
       <h2 id="insights-title" className="section-title">
         {isAI ? 'Patterns the AI found' : 'Patterns'}
       </h2>

@@ -1,195 +1,129 @@
 import React from 'react';
-import StatCard from './StatCard';
 import GenreChart from './GenreChart';
 import RatingChart from './RatingChart';
 import './StatsSection.css';
 
 // How you compare with IMDb on the same titles (band set in statsEngine).
 const COMPARISON = {
-  'in-step': {
-    label: 'In Step with IMDb',
-    tone: 'in-step',
-    detail: 'within 0.3 points',
-    sentence: () => 'Your scores track the IMDb crowd closely.',
-  },
-  harsher: {
-    label: 'Harsher than IMDb',
-    tone: 'harsher',
-    detail: 'points below the crowd',
-    sentence: (gap) => `You score ${gap} points below the IMDb crowd on the same titles.`,
-  },
-  generous: {
-    label: 'More Generous than IMDb',
-    tone: 'generous',
-    detail: 'points above the crowd',
-    sentence: (gap) => `You score ${gap} points above the IMDb crowd on the same titles.`,
-  },
+  'in-step': 'In step with IMDb',
+  harsher: 'Harsher than IMDb',
+  generous: 'More generous than IMDb',
 };
 
 // Absolute scoring habit, from your own average (not compared with IMDb).
 const SCORER = {
-  Generous: 'high scorer',
-  Balanced: 'mid-range scorer',
-  Critical: 'tough scorer',
+  Generous: 'A high scorer',
+  Balanced: 'A mid-range scorer',
+  Critical: 'A tough scorer',
 };
 
+// "Movie" -> "6 movies", "TV Series" -> "1 TV series".
+const typeCount = ({ type, count }) => {
+  const words = type.split(' ').map((w) => (w === 'TV' ? w : w.toLowerCase()));
+  const last = words[words.length - 1];
+  if (count !== 1 && !last.endsWith('s')) words[words.length - 1] = `${last}s`;
+  return `${count} ${words.join(' ')}`;
+};
+
+const plural = (n, word) => `${n} ${n === 1 ? word : `${word}s`}`;
+
+/**
+ * The details page: four short parts, no card grid.
+ *   The numbers -> Genres and scores -> Directors and decades.
+ * (Top posters and patterns are their own sections in WrappedReport.)
+ */
 const StatsSection = ({ stats }) => {
-  const typeEmojis = {
-    'Movie': '🎥',
-    'TV Series': '📺',
-    'TV Episode': '📹',
-    'Short': '⏰',
-  };
+  const gap = Number(stats.ratingDifference);
+  const numbers = [
+    {
+      label: 'Titles rated',
+      value: stats.totalMovies,
+      note: (stats.contentTypes || []).map(typeCount).join(', '),
+    },
+    {
+      label: 'Your average',
+      value: stats.averageRating,
+      note: SCORER[stats.ratingTendency] || SCORER.Balanced,
+    },
+    stats.avgImdbRating && {
+      label: 'IMDb average',
+      value: stats.avgImdbRating,
+      note: `${COMPARISON[stats.imdbComparison]} (${gap > 0 ? '+' : ''}${stats.ratingDifference})`,
+      accent: true,
+    },
+    stats.hasRuntimeData && {
+      label: 'Hours watched',
+      value: Math.round(stats.totalHoursWatched),
+      note: `About ${(stats.totalHoursWatched / 24).toFixed(1)} days`,
+    },
+  ].filter(Boolean);
 
-  const getTitleEmoji = (titleType = 'Movie') => {
-    return typeEmojis[titleType] || '🎬';
-  };
-
-  // Decades come from release years (statsEngine), sorted by count.
-  const filteredDecades = stats.decadeStats || [];
+  const directors = (stats.topDirectors || []).slice(0, 5);
+  const decades = (stats.decadeStats || []).slice(0, 5);
 
   return (
-    <section className="stats-section">
-      <h2 className="section-title">Your Stats</h2>
-
-      {/* Core Stats */}
-      <div className="stats-grid">
-        <StatCard
-          label="Titles Rated"
-          value={stats.totalMovies}
-          icon="🎬"
-        />
-        <StatCard
-          label="Your Average Rating"
-          value={`${stats.averageRating}/10`}
-          subtitle={`A ${SCORER[stats.ratingTendency] || 'mid-range scorer'}`}
-          icon="⭐"
-        />
-        {stats.hasRuntimeData && (
-          <StatCard
-            label="Total Hours Watched"
-            value={stats.totalHoursWatched}
-            subtitle={`~${(stats.totalHoursWatched / 24).toFixed(1)} full days`}
-            icon="⏱️"
-          />
-        )}
-        <StatCard
-          label="Most Common Rating"
-          value={`${stats.mostCommonRating}/10`}
-          icon="📊"
-        />
-      </div>
-
-      {/* Rating Comparison vs IMDb */}
-      {stats.avgImdbRating && (
-        <div className="comparison-section">
-          <h3>Your Taste vs IMDb</h3>
-          <p className="comparison-intro">
-            {COMPARISON[stats.imdbComparison].sentence(Math.abs(stats.ratingDifference))}
-          </p>
-          <div className="comparison-cards">
-            <div className="comparison-card imdb-rating">
-              <div className="comparison-label">IMDb Average</div>
-              <div className="comparison-value">{stats.avgImdbRating}/10</div>
-              <div className="comparison-subtitle">for the same titles</div>
+    <>
+      <section className="report-block" aria-labelledby="numbers-title">
+        <h2 id="numbers-title" className="section-title">
+          The numbers
+        </h2>
+        <dl className="numbers">
+          {numbers.map((n) => (
+            <div key={n.label} className="number">
+              <dt>{n.label}</dt>
+              <dd className={`number-value display${n.accent ? ' is-accent' : ''}`}>{n.value}</dd>
+              {n.note && <dd className="number-note">{n.note}</dd>}
             </div>
-            <div className={`comparison-card difference ${COMPARISON[stats.imdbComparison].tone}`}>
-              <div className="comparison-label">{COMPARISON[stats.imdbComparison].label}</div>
-              <div className="comparison-value">{stats.ratingDifference > 0 ? '+' : ''}{stats.ratingDifference}</div>
-              <div className="comparison-subtitle">{COMPARISON[stats.imdbComparison].detail}</div>
-            </div>
-          </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="report-block" aria-labelledby="scores-title">
+        <h2 id="scores-title" className="section-title">
+          Genres and scores
+        </h2>
+        <div className="report-pair">
+          <GenreChart genres={(stats.topGenres || []).slice(0, 6)} />
+          <RatingChart distribution={stats.ratingDistribution} />
         </div>
-      )}
+      </section>
 
-      {/* Lowest rated (the highest is #1 on the poster wall) */}
-      <div className="extremes-section">
-        {stats.lowestRated && (
-          <div className="extreme-card lowest">
-            <div className="extreme-label">Lowest Rated</div>
-            <div className="extreme-title">
-              <span className="type-emoji" aria-hidden="true">{getTitleEmoji(stats.lowestRated?.titleType)}</span>
-              {stats.lowestRated?.title}
-            </div>
-            <div className="extreme-rating">{stats.lowestRated?.rating}/10</div>
-          </div>
-        )}
-      </div>
-
-      {/* Content Breakdown */}
-      {stats.contentTypes.length > 0 && (
-        <div className="content-types-section">
-          <h3>Content Breakdown</h3>
-          <div className="content-types-grid">
-            {stats.contentTypes.map((type, idx) => (
-              <div key={idx} className="content-type-card">
-                <div className="content-type-icon" aria-hidden="true">{typeEmojis[type.type] || '📺'}</div>
-                <div className="type-label">{type.type}</div>
-                <div className="type-count">{type.count}</div>
+      {(directors.length > 0 || decades.length > 0) && (
+        <section className="report-block" aria-labelledby="people-title">
+          <h2 id="people-title" className="section-title">
+            Directors and decades
+          </h2>
+          <div className="report-pair">
+            {directors.length > 0 && (
+              <div>
+                <h3 className="block-title">Top directors</h3>
+                <ol className="ranked">
+                  {directors.map((d) => (
+                    <li key={d.name}>
+                      <span className="ranked-name">{d.name}</span>
+                      <span className="ranked-count">{plural(d.count, 'title')}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Charts */}
-      <div className="charts-container">
-        <GenreChart genres={stats.topGenres} />
-        <RatingChart distribution={stats.ratingDistribution} />
-      </div>
-
-      {/* Favorite Eras (Decades) - exclude current decade */}
-      {filteredDecades && filteredDecades.length > 0 && (
-        <div className="decades-section">
-          <h3>Favorite Decades</h3>
-          <div className="decades-grid">
-            {filteredDecades.slice(0, 5).map((decade, idx) => (
-              <div key={idx} className="decade-card">
-                <div className="decade-label">{decade.decade}s</div>
-                <div className="decade-count">{decade.count} {decade.count === 1 ? 'title' : 'titles'}</div>
+            )}
+            {decades.length > 0 && (
+              <div>
+                <h3 className="block-title">Release decades</h3>
+                <ol className="ranked">
+                  {decades.map((d) => (
+                    <li key={d.decade}>
+                      <span className="ranked-name">{d.decade}s</span>
+                      <span className="ranked-count">{plural(d.count, 'title')}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            ))}
+            )}
           </div>
-        </div>
+        </section>
       )}
-
-      {/* Most Voted (Popular) Content - With type indicators */}
-      {stats.mostVoted && stats.mostVoted.length > 0 && (
-        <div className="popular-movies-section">
-          <h3>Most Popular Titles You Rated</h3>
-          <div className="popular-movies-list">
-            {stats.mostVoted.slice(0, 5).map((movie, idx) => (
-              <div key={idx} className="movie-item popular">
-                <div className="movie-votes">{(movie.votes / 1000000).toFixed(1)}M votes</div>
-                <div className="movie-details">
-                  <div className="movie-title">
-                    <span className="type-emoji" aria-hidden="true">{getTitleEmoji(movie.titleType)}</span>
-                    {movie.title}
-                  </div>
-                  <div className="movie-rating">You rated: {movie.yourRating}/10</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Top Directors */}
-      {stats.topDirectors.length > 0 && (
-        <div className="directors-section">
-          <h3>Top Directors</h3>
-          <div className="directors-list">
-            {stats.topDirectors.map((director, idx) => (
-              <div key={idx} className="director-item">
-                <div className="director-rank">#{idx + 1}</div>
-                <span className="director-name">{director.name}</span>
-                <span className="director-count">{director.count} {director.count === 1 ? 'title' : 'titles'}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </section>
+    </>
   );
 };
 

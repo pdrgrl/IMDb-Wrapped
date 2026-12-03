@@ -34,21 +34,16 @@ const WrappedReport = ({ report, rpdbKey }) => {
         className={`wrapped-header${backdrop ? ' has-backdrop' : ''}`}
         style={backdrop ? { '--backdrop': `url("${backdrop}")` } : undefined}
       >
-        <h2 className="report-year">Your {year}</h2>
-
-        {/* Character Role Display */}
+        <h2 className="report-year">Your {year} in detail</h2>
         {characterRole && (
-          <div className="character-role-container">
-            <div className="character-role">
-              <div className="role-content">
-                <h3 className="role-name">
-                  You're <em>{characterRole.role.replace(/^The /, 'the ')}</em>
-                </h3>
-                <p className="role-description">{characterRole.description}</p>
-                <p className="role-reason">{characterRole.reason}</p>
-              </div>
-            </div>
-          </div>
+          <>
+            <p className="role-name display">
+              You're the <em>{characterRole.role.replace(/^The /, '')}</em>
+            </p>
+            <p className="role-description">
+              {characterRole.description} {characterRole.reason}
+            </p>
+          </>
         )}
       </div>
 

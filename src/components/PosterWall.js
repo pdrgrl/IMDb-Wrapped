@@ -29,7 +29,7 @@ const PosterWall = ({ movies, rpdbKey, media }) => {
   const note = media.status === 'done' ? MEDIA_NOTES[media.result] : null;
 
   return (
-    <section className="poster-wall" aria-labelledby="poster-wall-title">
+    <section className="poster-wall report-block" aria-labelledby="poster-wall-title">
       <h2 id="poster-wall-title" className="section-title">
         Your top {movies.length === 1 ? 'title' : `${movies.length}`}
       </h2>

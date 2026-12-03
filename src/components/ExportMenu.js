@@ -56,7 +56,7 @@ const ExportMenu = ({ year, ready = true, pending = [] }) => {
     exp.status === 'exporting' && exp.format === format ? 'Exporting…' : idle;
 
   return (
-    <section className="export-menu" data-html2canvas-ignore="true">
+    <section className="export-menu report-block" data-html2canvas-ignore="true">
       <h2 className="section-title">More downloads</h2>
       <p className="export-intro">The whole report as one file. For posting, use Save card in the bar below.</p>
 

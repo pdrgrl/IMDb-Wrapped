@@ -1,11 +1,6 @@
-.export-menu {
-  margin-top: 50px;
-  padding-bottom: 30px;
-}
-
 .button-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 280px));
   gap: 15px;
   margin-bottom: 20px;
 }
@@ -42,15 +37,13 @@
 }
 
 .export-intro {
-  margin: -16px 0 20px;
-  text-align: center;
+  margin: -12px 0 20px;
   color: #b8b8b8;
   font-size: 0.9rem;
 }
 
 .export-hint {
   margin: 0;
-  text-align: center;
   color: #b8b8b8;
   font-size: 0.85rem;
 }
