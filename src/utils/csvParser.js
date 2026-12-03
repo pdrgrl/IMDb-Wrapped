@@ -5,135 +5,93 @@
  * Supports Movies, TV Series, TV Episodes, and other content types
  */
 
-// Map of possible IMDb column names to standardized names
+import Papa from 'papaparse';
+
+// Map of possible IMDb column names to standardized names.
+// Headers are compared with every non-alphanumeric character removed,
+// so "Runtime (mins)", "runtime_mins" and "Runtime Mins" all match.
 const COLUMN_ALIASES = {
-  'const': ['const', 'id', 'tconst'],
-  'title': ['title', 'original_title', 'primary_title'],
-  'rating': ['your_rating', 'your rating', 'yourrating'],
-  'imdb_rating': ['imdb_rating', 'imdb rating', 'imdbrating', 'rating'],
-  'year': ['release_date', 'release date', 'year', 'startYear'],
-  'runtime': ['runtime_mins', 'runtime mins', 'runtime minutes', 'runtimemins', 'runtimeminutes'],
-  'genres': ['genres', 'genre'],
-  'directors': ['directors', 'director'],
-  'url': ['url', 'link'],
-  'date_rated': ['date_rated', 'date rated', 'date', 'daterayed'],
-  'title_type': ['title_type', 'title type', 'titletype', 'type']
+  const: ['const', 'id', 'tconst'],
+  title: ['title', 'primary_title'],
+  original_title: ['original_title'],
+  rating: ['your_rating'],
+  imdb_rating: ['imdb_rating', 'rating'],
+  release_year: ['year', 'start_year'],
+  release_date: ['release_date'],
+  runtime: ['runtime_mins', 'runtime_minutes', 'runtime'],
+  genres: ['genres', 'genre'],
+  directors: ['directors', 'director'],
+  num_votes: ['num_votes', 'votes'],
+  url: ['url', 'link'],
+  date_rated: ['date_rated', 'date'],
+  title_type: ['title_type', 'type'],
 };
 
-// Find matching column alias
-const findColumnAlias = (header, aliases) => {
-  const normalized = header.toLowerCase().replace(/[\s_-]/g, '');
-  for (const alias of aliases) {
-    const normalizedAlias = alias.toLowerCase().replace(/[\s_-]/g, '');
-    if (normalized === normalizedAlias) {
-      return alias;
-    }
-  }
-  return null;
-};
+const normalize = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-// Map header to standardized field name
-const mapHeader = (header) => {
-  const lowerHeader = header.toLowerCase();
-  
-  for (const [standardField, aliases] of Object.entries(COLUMN_ALIASES)) {
-    if (findColumnAlias(header, aliases)) {
-      return standardField;
-    }
-  }
-  
-  return lowerHeader.replace(/[\s-]/g, '_');
-};
+const ALIAS_LOOKUP = Object.fromEntries(
+  Object.entries(COLUMN_ALIASES).flatMap(([field, aliases]) => aliases.map((a) => [normalize(a), field]))
+);
 
-// Extract year from date string (DD/MM/YYYY format)
+// Map header to standardized field name. Unknown headers keep a snake_case name.
+const mapHeader = (header) =>
+  ALIAS_LOOKUP[normalize(header)] || header.toLowerCase().trim().replace(/[\s-]+/g, '_');
+
+// First 4-digit year in a date string (handles YYYY-MM-DD and DD/MM/YYYY).
 const extractYearFromDate = (dateStr) => {
-  if (!dateStr) return null;
-  // Handle DD/MM/YYYY, YYYY-MM-DD, and other formats
-  const match = dateStr.match(/(\d{4})/);
-  return match ? parseInt(match[1]) : null;
+  const match = dateStr?.match(/(\d{4})/);
+  return match ? parseInt(match[1], 10) : null;
 };
+
+const splitList = (value) =>
+  (value || '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
 
 export const parseCSV = (csvText) => {
-  const lines = csvText.trim().split('\n');
-  if (lines.length < 2) {
-    return []; // No data rows
-  }
+  // Strip a UTF-8 byte-order mark: it would hide the first header ("Const").
+  const text = csvText.replace(/^\uFEFF/, '');
+  const { data: rows } = Papa.parse(text, { skipEmptyLines: 'greedy' });
+  if (rows.length < 2) return []; // No data rows
 
-  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-  const mappedHeaders = headers.map(mapHeader);
+  const fields = rows[0].map(mapHeader);
   const data = [];
 
-  for (let i = 1; i < lines.length; i++) {
-    if (!lines[i].trim()) continue;
-
-    const values = parseCSVLine(lines[i]);
+  for (const values of rows.slice(1)) {
     const entry = {};
-
-    mappedHeaders.forEach((header, index) => {
-      entry[header] = values[index]?.trim().replace(/^"|"$/g, '') || '';
+    fields.forEach((field, index) => {
+      const value = (values[index] || '').trim();
+      // When two headers map to one field, keep the first non-empty value.
+      if (!entry[field]) entry[field] = value;
     });
 
-    // Require const/id to identify valid record
-    if (entry.const && entry.title) {
-      // Extract year from Date Rated field
-      const ratedYear = extractYearFromDate(entry.date_rated);
-      // Fallback to release year if Date Rated not available
-      const releaseYear = parseInt(entry.year?.substring(0, 4)) || 0;
-      const finalYear = ratedYear || releaseYear || 0;
+    // Require const/id to identify a valid record
+    if (!entry.const || !(entry.title || entry.original_title)) continue;
 
-      data.push({
-        id: entry.const,
-        title: entry.title || '',
-        rating: parseInt(entry.rating) || 0,
-        imdbRating: parseFloat(entry.imdb_rating) || 0,
-        year: finalYear,
-        ratedYear: ratedYear, // Keep original rated year
-        runtimeMins: parseInt(entry.runtime) || 0,
-        genres: entry.genres
-          ?.split(',')
-          .map(g => g.trim())
-          .filter(g => g) || [],
-        directors: entry.directors
-          ?.split(',')
-          .map(d => d.trim())
-          .filter(d => d) || [],
-        titleType: entry.title_type || 'Movie', // Movie, TV Series, TV Episode, etc.
-        url: entry.url || '',
-        dateRated: entry.date_rated || '',
-      });
-    }
+    const ratedYear = extractYearFromDate(entry.date_rated);
+    const releaseYear =
+      parseInt(entry.release_year, 10) || extractYearFromDate(entry.release_date) || 0;
+
+    data.push({
+      id: entry.const,
+      title: entry.title || entry.original_title,
+      rating: parseInt(entry.rating, 10) || 0,
+      imdbRating: parseFloat(entry.imdb_rating) || 0,
+      year: ratedYear || releaseYear || 0, // year used for grouping (rated year first)
+      ratedYear, // year the user rated it
+      releaseYear, // year the title came out
+      runtimeMins: parseInt(entry.runtime, 10) || 0,
+      numVotes: parseInt(entry.num_votes, 10) || 0,
+      genres: splitList(entry.genres),
+      directors: splitList(entry.directors),
+      titleType: entry.title_type || 'Movie', // Movie, TV Series, TV Episode, etc.
+      url: entry.url || '',
+      dateRated: entry.date_rated || '',
+    });
   }
 
   return data;
-};
-
-// Helper function to parse CSV with quoted values
-const parseCSVLine = (line) => {
-  const result = [];
-  let current = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-    const nextChar = line[i + 1];
-
-    if (char === '"') {
-      if (inQuotes && nextChar === '"') {
-        current += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (char === ',' && !inQuotes) {
-      result.push(current);
-      current = '';
-    } else {
-      current += char;
-    }
-  }
-
-  result.push(current);
-  return result;
 };
 
 export const validateCSV = (data) => {

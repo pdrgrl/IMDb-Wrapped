@@ -16,12 +16,8 @@ const StatsSection = ({ stats }) => {
     return typeEmojis[titleType] || '🎬';
   };
 
-  // Get current year to filter out current decade
-  const currentYear = new Date().getFullYear();
-  const currentDecade = Math.floor(currentYear / 10) * 10;
-
-  // Filter out current decade if it only has recent entries
-  const filteredDecades = stats.decadeStats?.filter(d => d.decade !== currentDecade || d.count > 10) || [];
+  // Decades come from release years (statsEngine), sorted by count.
+  const filteredDecades = stats.decadeStats || [];
 
   return (
     <section className="stats-section">

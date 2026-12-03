@@ -46,14 +46,16 @@ export const calculateStats = (data) => {
   // Decade analysis (Release Date)
   const decadeMap = {};
   data.forEach(movie => {
-    if (movie.year) {
-      const decade = Math.floor(movie.year / 10) * 10;
+    // Decades come from the release year, never the year the user rated it.
+    const released = movie.releaseYear;
+    if (released) {
+      const decade = Math.floor(released / 10) * 10;
       decadeMap[decade] = (decadeMap[decade] || 0) + 1;
     }
   });
 
   const decadeStats = Object.entries(decadeMap)
-    .sort((a, b) => b[0] - a[0])
+    .sort((a, b) => b[1] - a[1] || b[0] - a[0])
     .map(([decade, count]) => ({ decade: parseInt(decade), count }));
 
   // Year stats (when you watched - Date Rated)

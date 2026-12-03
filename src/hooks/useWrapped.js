@@ -1,4 +1,4 @@
-import { useCallback, useReducer } from 'react';
+import { useCallback, useEffect, useReducer } from 'react';
 import { wrappedReducer, initialState, newRequestId } from '../state/wrappedMachine';
 import { calculateStats } from '../utils/statsEngine';
 import { generateInsights } from '../utils/insights';
@@ -10,7 +10,38 @@ import { extractYearsFromData } from '../utils/csvParser';
  * Stats are synchronous, so the report renders at once. Insights and media
  * arrive later and fill in their own sections without blocking the page.
  * `keys` comes from useKeys: { ai: { provider, key, model }, tmdb, rpdb }.
+ *
+ * Parsed ratings are kept in sessionStorage, so a refresh or a mobile tab
+ * reload restores the report. They stay in this tab and are cleared on reset.
  */
+const SESSION_KEY = 'imdb-wrapped:ratings';
+
+const saveRatings = (data) => {
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+  } catch {
+    // Storage full or blocked: the report still works, it just won't survive a reload.
+  }
+};
+
+const readRatings = () => {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    return Array.isArray(data) && data.length > 0 ? data : null;
+  } catch {
+    return null;
+  }
+};
+
+const clearRatings = () => {
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // ignore
+  }
+};
+
 export function useWrapped(keys) {
   const [state, dispatch] = useReducer(wrappedReducer, initialState);
 
@@ -42,6 +73,7 @@ export function useWrapped(keys) {
         const stats = calculateStats(data.filter((m) => m.ratedYear === year));
         const requestId = newRequestId();
         dispatch({ type: 'LOAD', data, years, year, stats, requestId });
+        saveRatings(data);
         startAsync(stats, requestId);
       } catch (err) {
         dispatch({ type: 'LOAD_FAILED', message: err.message });
@@ -65,7 +97,17 @@ export function useWrapped(keys) {
     [state, startAsync]
   );
 
-  const reset = useCallback(() => dispatch({ type: 'RESET' }), []);
+  const reset = useCallback(() => {
+    clearRatings();
+    dispatch({ type: 'RESET' });
+  }, []);
+
+  // Restore the last report of this tab once, on first render.
+  useEffect(() => {
+    const saved = readRatings();
+    if (saved) load(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return { state, load, selectYear, reset };
 }

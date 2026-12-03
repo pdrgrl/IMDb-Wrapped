@@ -38,9 +38,16 @@ const Poster = ({ movie, rank, rpdbKey, tmdb }) => {
   );
 };
 
+// Why TMDb data is missing, when the user gave a key that did not work.
+const MEDIA_NOTES = {
+  'invalid-key': 'TMDb rejected your key, so there is no backdrop. Check it under "Your API keys".',
+  error: 'TMDb did not answer, so there is no backdrop. Posters still come from RPDb.',
+};
+
 const PosterWall = ({ movies, rpdbKey, media }) => {
   if (!movies?.length) return null;
   const byId = media.status === 'done' ? media.byId : {};
+  const note = media.status === 'done' ? MEDIA_NOTES[media.result] : null;
 
   return (
     <section className="poster-wall" aria-labelledby="poster-wall-title">
@@ -59,6 +66,11 @@ const PosterWall = ({ movies, rpdbKey, media }) => {
           />
         ))}
       </ol>
+      {note && (
+        <p className="poster-note" role="status">
+          {note}
+        </p>
+      )}
     </section>
   );
 };

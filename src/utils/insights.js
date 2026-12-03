@@ -160,7 +160,9 @@ const getFallbackInsights = (stats) => {
   const insights = [];
 
   insights.push({
-    text: `You've watched **${stats.totalMovies}** films totaling **${stats.totalHoursWatched}** hours. That's ${stats.totalHoursWatched ? '**' + (stats.totalHoursWatched / 24).toFixed(1) + ' full days**' : 'impressive dedication'}! Your commitment to cinema is clearly reflected in the breadth and depth of your watch history. Most viewers don't accumulate this kind of viewing experience.`,
+    text: stats.hasRuntimeData
+      ? `You rated **${stats.totalMovies}** titles, about **${stats.totalHoursWatched}** hours of watching. That's **${(stats.totalHoursWatched / 24).toFixed(1)} full days** in front of a screen.`
+      : `You rated **${stats.totalMovies}** titles this year.`,
     emoji: '🎬'
   });
 

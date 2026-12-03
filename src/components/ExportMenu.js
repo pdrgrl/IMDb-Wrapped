@@ -16,6 +16,18 @@ const EXPORTERS = {
   pdf: { run: exportAsPDF, ext: 'pdf', label: 'PDF' },
 };
 
+// Plain-language causes for export failures. The raw error goes to the console.
+const exportErrorMessage = (error) => {
+  const text = `${error?.name || ''} ${error?.message || ''}`;
+  if (/tainted|SecurityError|cross-origin|CORS/i.test(text)) {
+    return 'An image on the page blocked the capture. Reload the page and try again.';
+  }
+  if (/memory|too large|exceeds|Invalid (array|string) length/i.test(text)) {
+    return 'The report is too large to capture on this device. Try a desktop browser.';
+  }
+  return 'Something went wrong while creating the file. Try again.';
+};
+
 const ExportMenu = ({ year, ready = true }) => {
   const [exp, setExp] = useState({ status: 'idle' });
 
@@ -35,7 +47,8 @@ const ExportMenu = ({ year, ready = true }) => {
       await run('wrapped-report', `imdb-wrapped-${year}.${EXPORTERS[format].ext}`);
       setExp({ status: 'done', format });
     } catch (error) {
-      setExp({ status: 'failed', message: error.message });
+      console.error(`Export (${format}) failed:`, error);
+      setExp({ status: 'failed', message: exportErrorMessage(error) });
     }
   };
 
@@ -99,7 +112,7 @@ const ExportMenu = ({ year, ready = true }) => {
           <div className="status-message success">✓ Exported as {EXPORTERS[exp.format].label}!</div>
         )}
         {exp.status === 'failed' && (
-          <div className="status-message error">✗ Export failed: {exp.message}. Try again.</div>
+          <div className="status-message error">✗ Export failed. {exp.message}</div>
         )}
       </div>
     </section>
