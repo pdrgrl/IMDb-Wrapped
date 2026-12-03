@@ -37,7 +37,6 @@ A private, no-account recap built from the user's own IMDb export. The CSV is pa
 - Only aggregated stats go to the AI provider. Only the IMDb IDs of the top titles go to TMDb and RPDb.
 - Free and open source (MIT). No paid tier, no ads. **Binding.**
 - TMDb requires the notice "This product uses the TMDB API but is not endorsed or certified by TMDB."
-- Known gap: the parser does not read `Num Votes`, so the "most voted" stat is empty.
 
 ## Brand Commitments
 

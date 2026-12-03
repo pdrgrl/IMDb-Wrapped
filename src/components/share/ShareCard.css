@@ -108,31 +108,6 @@
 .share-card--feed .p3 { left: 432px; top: 312px; width: 192px; height: 288px; }
 .share-card--feed .p4 { left: 648px; top: 312px; width: 192px; height: 288px; }
 
-.share-card-rank {
-  font-family: var(--font-display);
-  position: absolute;
-  left: 14px;
-  top: 6px;
-  font-size: 72px;
-  font-weight: 900;
-  line-height: 1;
-  color: #ffd700;
-  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
-  font-variant-numeric: tabular-nums;
-}
-
-.p0 .share-card-rank {
-  font-size: 160px;
-}
-
-.share-card--feed .share-card-rank {
-  font-size: 48px;
-}
-
-.share-card--feed .p0 .share-card-rank {
-  font-size: 110px;
-}
-
 .share-card-role {
   font-family: var(--font-display);
   margin-top: auto;

@@ -29,7 +29,11 @@ const hash = (text) => {
  */
 export const buildWall = (titles, mustInclude = []) => {
   const must = new Set(mustInclude.filter(Boolean));
-  const ranked = [...titles].sort((a, b) => b.rating - a.rating || (b.numVotes || 0) - (a.numVotes || 0));
+  // Episodes go last: they would fill the wall with stills of one show.
+  const ep = (t) => (t.titleType === 'TV Episode' ? 1 : 0);
+  const ranked = [...titles].sort(
+    (a, b) => ep(a) - ep(b) || b.rating - a.rating || (b.numVotes || 0) - (a.numVotes || 0)
+  );
   const picked = [...ranked.filter((t) => must.has(t.id)), ...ranked.filter((t) => !must.has(t.id))].slice(0, WALL_CAP);
   return picked.sort((a, b) => hash(a.id) - hash(b.id));
 };
@@ -41,6 +45,8 @@ export const buildBeats = ({ titles, stats, role, year, insights }) => {
   const tens = titles.filter((t) => t.rating === 10);
   const split = stats.biggestDisagreement;
   const splitTitle = split && Math.abs(split.gap) >= 1 ? titles.find((t) => t.title === split.title) : null;
+  const show = stats.topShows?.[0]?.episodes >= 5 ? stats.topShows[0] : null;
+  const tn = stats.thenAndNow?.then.count >= 10 ? stats.thenAndNow : null;
   const aiInsight = insights?.status === 'done' && insights.source === 'ai' ? insights.items?.[0] : null;
 
   const beats = [];
@@ -96,6 +102,17 @@ export const buildBeats = ({ titles, stats, role, year, insights }) => {
     });
   }
 
+  if (show) {
+    beats.push({
+      id: 'show',
+      label: 'Your most-rated show',
+      headline: ['You rated ', `${show.episodes} episodes`, ` of ${show.name}.`],
+      body: `Your average across them: ${show.average}. Your best: ${show.best.title} (${show.best.rating}).`,
+      spot: [],
+      focus: null,
+    });
+  }
+
   if (splitTitle) {
     beats.push({
       id: 'split',
@@ -113,6 +130,28 @@ export const buildBeats = ({ titles, stats, role, year, insights }) => {
       label: 'A pattern the AI found',
       headline: ['', aiInsight.headline, ''],
       body: aiInsight.detail,
+      spot: [],
+      focus: null,
+    });
+  }
+
+  if (tn) {
+    const { change, prevYear, then, now } = tn;
+    const avg =
+      then.average === now.average
+        ? `Your average held at ${now.average}.`
+        : `Your average went from ${then.average} to ${now.average}.`;
+    const genre = then.topGenre && now.topGenre && then.topGenre !== now.topGenre
+      ? ` Your top genre moved from ${then.topGenre} to ${now.topGenre}.`
+      : '';
+    beats.push({
+      id: 'then',
+      label: `${year} against ${prevYear}`,
+      headline:
+        change === 0
+          ? ['', 'As many titles', ` as ${prevYear}.`]
+          : ['', `${Math.abs(change)}% ${change > 0 ? 'more' : 'fewer'}`, ` titles than ${prevYear}.`],
+      body: avg + genre,
       spot: [],
       focus: null,
     });

@@ -55,6 +55,7 @@ No emoji anywhere in the UI or the data (roles, insights, labels, messages). The
 
 - Radii: 6px (wall tiles), 10px (buttons, posters), 12px (cards, toggles), 16px (story caption), 18px (share card posters).
 - Report: open `.report-block` sections, 40px padding, split by a hairline (`rgba(255,255,255,0.08)`). No cards, no boxes.
+- Report order: header, Your favourites, The numbers (titles, your average, IMDb average, deep cuts, hours), Genres and scores, Directors and decades, Your shows, Then and now, Patterns, downloads.
 - Figures sit in one row (`.numbers`); pairs of charts or lists use `.report-pair` (two columns, stacking on phones); rankings use `.ranked` (gold number, name, grey count).
 - Touch targets: 38–44px tall.
 
@@ -69,13 +70,15 @@ No emoji anywhere in the UI or the data (roles, insights, labels, messages). The
 
 | Component | File | Notes |
 |---|---|---|
-| Story view | `components/story/StoryView.js` | Tilted poster wall; beats from `utils/storyBeats.js`; real titles in a centred block, dim repeats around them; tap/swipe/arrows/Back-Next; no timers |
+| Story view | `components/story/StoryView.js` | Tilted poster wall (episodes placed last); beats from `utils/storyBeats.js`: open, number one, genre, tens, show (5+ episodes), split, AI pattern, year against year (earlier year has 10+ titles), role, share; real titles in a centred block, dim repeats around them; tap/swipe/arrows/Back-Next; no timers |
 | Share bar | `components/share/ShareBar.js` | Sticky in both views: year, Story/Feed toggle (`aria-pressed`), Save card, Post (phones with file share only) |
 | Share card | `components/share/ShareCard.js` | Off-screen 1080×1920 (`share-card--story`, top 3) and 1080×1350 (`share-card--feed`, top 5); no CSS rotation (html2canvas ignores it) |
 | Poster image | `components/PosterImage.js` | `prefer="rpdb"` (report top row: the ratings banner adds meaning) or `prefer="tmdb"` (Story wall, share card: clean art); falls back to the other source, then a title tile. `pending` shows an empty tile while TMDb loads |
 | Patterns | `components/InsightsSection.js` | Numbered headline + one-line detail; AI or built-in, same `{headline, detail}` shape |
 | Keys panel | `components/KeysPanel.js` | Upload screen, and in the report via the Keys drawer with "Use these keys" (re-runs insights and posters) |
-| Poster row | `components/PosterWall.js` | Left-aligned; #1 larger |
+| Favourites | `components/PosterWall.js` | `statsEngine.rankFavourites`: no episodes; ties break by your lead over IMDb, then date rated. Five posters in one grid row (#1 wider, frames share a bottom edge; a sideways-scrolling row on phones), then "Close behind" as a score list. No rank numbers anywhere posters show (report, share card): most favourites tie |
+| Your shows | `StatsSection.js` | Episodes grouped by show (`showNameOf`: longest series title in the export, else text before the first ": "); 2+ episodes; text only |
+| Then and now | `StatsSection.js` | `compareYears`: this year against the closest earlier year, as a two-column table (past muted, this year ink, header year gold); all-time count and busiest day below |
 | Charts | `GenreChart.js`, `RatingChart.js` | Labelled lists; bars `aria-hidden`; one spoken sentence per bar |
 
 ## Naming

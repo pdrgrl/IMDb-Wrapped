@@ -19,7 +19,6 @@ const ShareCard = ({ format, year, role, posters, numbers, rpdbKey, byId, host }
         {posters.map((p, i) => (
           <div key={p.id} className={`share-card-poster p${i}`}>
             <PosterImage id={p.id} title={p.title} rpdbKey={rpdbKey} tmdbPoster={byId?.[p.id]?.poster} prefer="tmdb" alt="" />
-            <span className="share-card-rank">{i + 1}</span>
           </div>
         ))}
       </div>

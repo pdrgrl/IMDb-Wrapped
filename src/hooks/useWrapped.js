@@ -74,7 +74,7 @@ export function useWrapped(keys) {
           return;
         }
         const titles = data.filter((m) => m.ratedYear === year);
-        const stats = calculateStats(titles);
+        const stats = calculateStats(titles, { all: data, year });
         const requestId = newRequestId();
         dispatch({ type: 'LOAD', data, years, year, stats, requestId });
         saveRatings(data);
@@ -91,7 +91,7 @@ export function useWrapped(keys) {
       if (state.status !== 'ready') return;
       try {
         const titles = state.data.filter((m) => m.ratedYear === year);
-        const stats = calculateStats(titles);
+        const stats = calculateStats(titles, { all: state.data, year });
         const requestId = newRequestId();
         dispatch({ type: 'SELECT_YEAR', year, stats, requestId });
         startAsync(stats, requestId, titles);

@@ -54,3 +54,40 @@ test('the wall is capped and always keeps spotlighted titles', () => {
   expect(wall.some((t) => t.id === 'ttlow')).toBe(true);
   expect(beatSpotIds(make(titles))).toContain('tt1');
 });
+
+describe('show and year beats', () => {
+  const base = { totalMovies: 3, topGenres: [], hasRuntimeData: false };
+
+  test('a show beat needs 5+ episodes of one show', () => {
+    const show = { name: 'The Traitors UK', episodes: 6, average: '8.8', best: { title: 'The Final', rating: 10 } };
+    const beats = buildBeats({ titles: [], stats: { ...base, topShows: [show] }, role: null, year: 2026 });
+    expect(beats.find((b) => b.id === 'show').headline).toEqual(['You rated ', '6 episodes', ' of The Traitors UK.']);
+    const few = buildBeats({ titles: [], stats: { ...base, topShows: [{ ...show, episodes: 4 }] }, role: null, year: 2026 });
+    expect(few.find((b) => b.id === 'show')).toBeUndefined();
+  });
+
+  test('a year beat needs 10+ titles in the earlier year', () => {
+    const tn = {
+      prevYear: 2025,
+      change: -40,
+      then: { count: 20, average: '8.1', topGenre: 'Drama' },
+      now: { count: 12, average: '7.4', topGenre: 'Comedy' },
+    };
+    const beats = buildBeats({ titles: [], stats: { ...base, thenAndNow: tn }, role: null, year: 2026 });
+    const beat = beats.find((b) => b.id === 'then');
+    expect(beat.headline).toEqual(['', '40% fewer', ' titles than 2025.']);
+    expect(beat.body).toBe('Your average went from 8.1 to 7.4. Your top genre moved from Drama to Comedy.');
+    const thin = { ...tn, then: { ...tn.then, count: 9 } };
+    expect(buildBeats({ titles: [], stats: { ...base, thenAndNow: thin }, role: null, year: 2026 }).find((b) => b.id === 'then')).toBeUndefined();
+  });
+
+  test('episodes go to the back of the wall', () => {
+    const titles = [
+      { id: 'e', title: 'Show: E1', rating: 10, titleType: 'TV Episode' },
+      { id: 'm', title: 'Film', rating: 8, titleType: 'Movie' },
+    ];
+    expect(buildWall(titles).map((t) => t.id)).toContain('m');
+    const capped = buildWall([...Array(45)].map((_, i) => ({ id: `e${i}`, rating: 10, titleType: 'TV Episode' })).concat(titles));
+    expect(capped.map((t) => t.id)).toContain('m');
+  });
+});

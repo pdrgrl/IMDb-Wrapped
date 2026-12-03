@@ -91,6 +91,20 @@ const titleTable = (titles) => {
   return { rows: rows.join('\n'), note };
 };
 
+// Facts from outside this year's rows: the year before, shows, vote counts.
+const context = (stats) => {
+  const lines = [];
+  const tn = stats.thenAndNow;
+  if (tn) {
+    lines.push(
+      `Previous year with ratings (${tn.prevYear}): ${tn.then.count} titles, average ${tn.then.average}, top genre ${tn.then.topGenre || '-'}, median age at rating ${tn.then.medianAge ?? '-'} years. This year: median age at rating ${tn.now.medianAge ?? '-'} years.`
+    );
+  }
+  (stats.topShows || []).slice(0, 3).forEach((s) => lines.push(`Show: ${s.name}, ${s.episodes} episodes rated, average ${s.average}.`));
+  if (stats.deepCuts) lines.push(`Titles under 10,000 IMDb votes: ${stats.deepCuts.count}. Fewest votes: ${stats.deepCuts.mostObscure.title} (${stats.deepCuts.mostObscure.votes}).`);
+  return lines.length ? ['', ...lines].join('\n') : '';
+};
+
 // The prompt follows the app's rules for agent text: short, literal sentences.
 export const createPrompt = (stats, titles = []) => {
   const { rows, note } = titleTable(titles);
@@ -103,7 +117,7 @@ export const createPrompt = (stats, titles = []) => {
 Rules:
 - Use only the data below. Do not invent titles, people, plots or facts.
 - Every insight names at least one title from the data and gives the numbers that prove it.
-- Look for: big disagreements with IMDb (the "diff" column), changes across the months, clusters by decade, genre or director, and what separates the person's 10s from their lowest scores.
+- Look for: big disagreements with IMDb (the "diff" column), changes across the months or against the previous year, clusters by decade, genre, director or show, and what separates the person's 10s from their lowest scores.
 - Do not restate totals: number of titles, average score, top genre or hours watched.
 - No praise, no jokes, no clichés. Do not use: cinephile, eclectic, journey, true fan, great taste, hidden gem.
 - Say "titles", not "movies", when the list includes TV.
@@ -114,7 +128,7 @@ Return only JSON in this exact shape, with 3 items:
 {"insights":[{"headline":"...","detail":"..."}]}
 
 DATA
-Titles rated: ${stats.totalMovies} (${mix}). Average: you ${stats.averageRating}${imdb}.
+Titles rated: ${stats.totalMovies} (${mix}). Average: you ${stats.averageRating}${imdb}.${context(stats)}
 Columns: month | title | release year | type | genres | director | your score | IMDb score | diff (you minus IMDb)${note}
 ${rows}`;
 };
@@ -161,6 +175,31 @@ const getFallbackInsights = (stats) => {
     insights.push({
       headline: `Your biggest split with IMDb: ${d.title}`,
       detail: `You gave it ${d.rating}. The IMDb crowd gives it ${d.imdbRating}.`,
+    });
+  }
+
+  const show = stats.topShows?.[0];
+  if (show && show.episodes >= 3) {
+    insights.push({
+      headline: `${show.episodes} episodes of ${show.name}`,
+      detail: `Your average across them is ${show.average}. Your best: ${show.best.title}, a ${show.best.rating}.`,
+    });
+  }
+
+  const tn = stats.thenAndNow;
+  if (tn && tn.then.count >= 5 && tn.now.medianAge != null && tn.then.medianAge != null && tn.now.medianAge !== tn.then.medianAge) {
+    const newer = tn.now.medianAge < tn.then.medianAge;
+    insights.push({
+      headline: newer ? 'You moved toward newer titles' : 'You went further back in time',
+      detail: `Your typical title was ${tn.now.medianAge} years old when you rated it, against ${tn.then.medianAge} in ${tn.prevYear}.`,
+    });
+  }
+
+  const cuts = stats.deepCuts;
+  if (cuts && cuts.count > 0) {
+    insights.push({
+      headline: `Your rarest pick: ${cuts.mostObscure.title}`,
+      detail: `${cuts.mostObscure.votes.toLocaleString('en-GB')} IMDb votes. ${cuts.count} of your titles have under 10,000.`,
     });
   }
 

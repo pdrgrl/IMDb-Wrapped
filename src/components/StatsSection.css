@@ -95,3 +95,77 @@
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
+
+.block-intro {
+  margin: -14px 0 24px;
+  color: #b8b8b8;
+  font-size: 0.9rem;
+}
+
+.block-foot {
+  margin: 20px 0 0;
+  color: #b8b8b8;
+  font-size: 0.9rem;
+}
+
+.ranked-sub {
+  display: block;
+  margin-top: 2px;
+  color: #a8a8a8;
+  font-size: 0.85rem;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shows li {
+  align-items: start;
+}
+
+/* Then and now: two years side by side; this year in ink, the past muted. */
+.compare {
+  width: 100%;
+  max-width: 560px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare th,
+.compare td {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: right;
+}
+
+.compare thead th {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #a8a8a8;
+}
+
+.compare thead .is-now {
+  color: #ffd700;
+}
+
+.compare tbody th {
+  text-align: left;
+  font-weight: 400;
+  color: #b8b8b8;
+}
+
+.compare tbody td {
+  width: 8.5rem;
+  color: #a8a8a8;
+}
+
+.compare tbody td.is-now {
+  color: #f4f4f4;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .compare tbody td {
+    width: 6rem;
+  }
+}

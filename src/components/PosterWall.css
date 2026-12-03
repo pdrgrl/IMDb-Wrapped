@@ -1,45 +1,19 @@
-/* Centred row; #1 is larger and sits on the same baseline as the rest. */
+/* One row of five: the first is wider; all share a bottom edge. */
 .poster-grid {
   list-style: none;
-  margin: 0;
+  margin: 0 0 8px;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  align-items: flex-end;
-  gap: 28px 20px;
+  display: grid;
+  grid-template-columns: 1.45fr repeat(4, 1fr);
+  align-items: end;
+  gap: 20px;
 }
 
 .poster {
-  position: relative;
-  width: 150px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.poster:first-child {
-  width: 230px;
-}
-
-.poster:first-child .poster-rank {
-  font-size: 4rem;
-  top: -22px;
-  left: -14px;
-}
-
-.poster-rank {
-  font-family: var(--font-display);
-  position: absolute;
-  top: -14px;
-  left: -10px;
-  z-index: 1;
-  font-size: 2.6rem;
-  font-weight: 900;
-  line-height: 1;
-  color: #ffd700;
-  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
-  font-variant-numeric: tabular-nums;
 }
 
 .poster-frame {
@@ -69,7 +43,13 @@
   line-height: 1.3;
 }
 
+/* Two lines reserved, so every frame ends on the same line. */
 .poster-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
   margin: 4px 0 0;
   color: #fff;
   font-size: 0.9rem;
@@ -95,14 +75,64 @@
   color: #ffd700;
 }
 
-@media (max-width: 768px) {
+.poster-wall .block-title {
+  margin-top: 32px;
+}
+
+/* Close behind: title, your score, IMDb's score. */
+.score-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.score-list li {
+  display: grid;
+  grid-template-columns: 1fr 4.5rem 5.5rem;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-list-title {
+  color: #f4f4f4;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-list-you {
+  color: #ffd700;
+  font-weight: 600;
+}
+
+.score-list-imdb {
+  color: #a8a8a8;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+/* Phones: a row that scrolls sideways instead of a wrapped grid. */
+@media (max-width: 640px) {
   .poster-grid {
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-    gap: 24px 14px;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 40%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+    margin-right: -20px;
   }
 
-  .poster-rank {
-    font-size: 2rem;
+  .poster {
+    scroll-snap-align: start;
+  }
+
+  .score-list li {
+    grid-template-columns: 1fr 3.5rem 4.5rem;
   }
 }
 

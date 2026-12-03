@@ -25,11 +25,14 @@ const typeCount = ({ type, count }) => {
   return `${count} ${words.join(' ')}`;
 };
 
-const plural = (n, word) => `${n} ${n === 1 ? word : `${word}s`}`;
+const plural = (n, word) => `${n.toLocaleString('en-GB')} ${n === 1 ? word : `${word}s`}`;
+
+// Median years between release and your rating.
+const age = (years) => (years == null ? null : years === 0 ? 'Same year' : `${years} ${years === 1 ? 'year' : 'years'} old`);
 
 /**
  * The details page: four short parts, no card grid.
- *   The numbers -> Genres and scores -> Directors and decades.
+ *   The numbers -> Genres and scores -> Directors and decades -> Your shows -> Then and now.
  * (Top posters and patterns are their own sections in WrappedReport.)
  */
 const StatsSection = ({ stats }) => {
@@ -51,6 +54,11 @@ const StatsSection = ({ stats }) => {
       note: `${COMPARISON[stats.imdbComparison]} (${gap > 0 ? '+' : ''}${stats.ratingDifference})`,
       accent: true,
     },
+    stats.deepCuts && {
+      label: 'Deep cuts',
+      value: `${stats.deepCuts.share}%`,
+      note: 'Under 10,000 votes on IMDb',
+    },
     stats.hasRuntimeData && {
       label: 'Hours watched',
       value: Math.round(stats.totalHoursWatched),
@@ -59,6 +67,8 @@ const StatsSection = ({ stats }) => {
   ].filter(Boolean);
 
   const directors = (stats.topDirectors || []).slice(0, 5);
+  const shows = (stats.topShows || []).slice(0, 5);
+  const tn = stats.thenAndNow;
   const decades = (stats.decadeStats || []).slice(0, 5);
 
   return (
@@ -121,6 +131,71 @@ const StatsSection = ({ stats }) => {
               </div>
             )}
           </div>
+        </section>
+      )}
+
+      {shows.length > 0 && (
+        <section className="report-block" aria-labelledby="shows-title">
+          <h2 id="shows-title" className="section-title">
+            Your shows
+          </h2>
+          <p className="block-intro">Episodes you rated, grouped by show.</p>
+          <ol className="ranked shows">
+            {shows.map((s) => (
+              <li key={s.name}>
+                <span className="ranked-name">
+                  {s.name}
+                  <span className="ranked-sub">
+                    Best: {s.best.title} ({s.best.rating})
+                  </span>
+                </span>
+                <span className="ranked-count">
+                  {plural(s.episodes, 'episode')}, average {s.average}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {tn && (
+        <section className="report-block" aria-labelledby="then-title">
+          <h2 id="then-title" className="section-title">
+            Then and now
+          </h2>
+          <p className="block-intro">
+            {stats.year} against {tn.prevYear}, the last earlier year you rated anything.
+          </p>
+          <table className="compare">
+            <thead>
+              <tr>
+                <td />
+                <th scope="col">{tn.prevYear}</th>
+                <th scope="col" className="is-now">
+                  {stats.year}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Titles rated', tn.then.count, tn.now.count],
+                ['Your average', tn.then.average, tn.now.average],
+                ['Top genre', tn.then.topGenre, tn.now.topGenre],
+                ['Typical title age', age(tn.then.medianAge), age(tn.now.medianAge)],
+              ].map(([label, then, now]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>{then ?? '-'}</td>
+                  <td className="is-now">{now ?? '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="block-foot">
+            {plural(tn.since.count, 'title')} rated since {tn.since.year}.
+            {stats.busiestDay &&
+              ` Your busiest day in ${stats.year}: ${stats.busiestDay.label}, ${plural(stats.busiestDay.count, 'title')}.`}
+          </p>
         </section>
       )}
     </>

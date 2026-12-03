@@ -3,7 +3,134 @@
  * Calculates comprehensive wrapped statistics with advanced analytics
  */
 
-export const calculateStats = (data) => {
+const isEpisode = (m) => m.titleType === 'TV Episode';
+const SERIES_TYPES = new Set(['TV Series', 'TV Mini Series']);
+
+/**
+ * The show an episode belongs to. The export has no parent id, so:
+ * 1. the longest series title in the export that prefixes "<series>: ";
+ * 2. otherwise the text before the first ": ".
+ * Only call this on "TV Episode" rows.
+ */
+export const showNameOf = (episodeTitle, seriesTitles = []) => {
+  const match = seriesTitles
+    .filter((s) => episodeTitle.startsWith(`${s}: `))
+    .sort((a, b) => b.length - a.length)[0];
+  if (match) return match;
+  const cut = episodeTitle.indexOf(': ');
+  return cut > 0 ? episodeTitle.slice(0, cut) : null;
+};
+
+/** Shows with 2+ rated episodes: most episodes first, then your average. */
+export const rollUpShows = (titles, allTitles = titles) => {
+  const series = [...new Set(allTitles.filter((m) => SERIES_TYPES.has(m.titleType)).map((m) => m.title))];
+  const shows = {};
+  titles.filter(isEpisode).forEach((ep) => {
+    const name = showNameOf(ep.title, series);
+    if (!name) return;
+    (shows[name] = shows[name] || []).push(ep);
+  });
+  return Object.entries(shows)
+    .filter(([, eps]) => eps.length >= 2)
+    .map(([name, eps]) => {
+      const best = [...eps].sort((a, b) => b.rating - a.rating || (b.imdbRating || 0) - (a.imdbRating || 0))[0];
+      return {
+        name,
+        episodes: eps.length,
+        average: (eps.reduce((sum, e) => sum + e.rating, 0) / eps.length).toFixed(1),
+        best: { title: best.title.slice(name.length).replace(/^:\s*/, '') || best.title, rating: best.rating },
+        ids: eps.map((e) => e.id),
+      };
+    })
+    .sort((a, b) => b.episodes - a.episodes || b.average - a.average);
+};
+
+/**
+ * Favourites, best first. Episodes are left out (they would crowd out whole
+ * shows and films). Ties on your score break by how far you rated it above
+ * IMDb, then by the date you rated it.
+ */
+export const rankFavourites = (titles) =>
+  titles
+    .filter((m) => !isEpisode(m) && m.rating >= 8)
+    .sort(
+      (a, b) =>
+        b.rating - a.rating ||
+        (b.rating - (b.imdbRating || b.rating)) - (a.rating - (a.imdbRating || a.rating)) ||
+        (a.dateRated || '').localeCompare(b.dateRated || '')
+    );
+
+const DEEP_CUT_VOTES = 10000;
+
+/** Share of non-episode titles with under 10,000 IMDb votes. */
+export const deepCuts = (titles) => {
+  const voted = titles.filter((m) => !isEpisode(m) && m.numVotes > 0);
+  if (voted.length < 3) return null;
+  const deep = voted.filter((m) => m.numVotes < DEEP_CUT_VOTES);
+  const mostObscure = [...voted].sort((a, b) => a.numVotes - b.numVotes)[0];
+  return { share: Math.round((deep.length / voted.length) * 100), count: deep.length, mostObscure: { title: mostObscure.title, votes: mostObscure.numVotes } };
+};
+
+const median = (nums) => {
+  if (!nums.length) return null;
+  const sorted = [...nums].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+};
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The day you rated the most titles (2+), as "3 Aug". */
+export const busiestDay = (titles) => {
+  const days = {};
+  titles.forEach((m) => {
+    const d = (m.dateRated || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) days[d] = (days[d] || 0) + 1;
+  });
+  const [date, count] = Object.entries(days).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] || [];
+  if (!date || count < 2) return null;
+  return { date, label: `${parseInt(date.slice(8, 10), 10)} ${MONTHS[parseInt(date.slice(5, 7), 10) - 1]}`, count };
+};
+
+const yearSummary = (titles) => {
+  const genres = {};
+  titles.forEach((m) => (m.genres || []).forEach((g) => (genres[g] = (genres[g] || 0) + 1)));
+  return {
+    count: titles.length,
+    average: titles.length ? (titles.reduce((sum, m) => sum + (m.rating || 0), 0) / titles.length).toFixed(1) : null,
+    topGenre: Object.entries(genres).sort((a, b) => b[1] - a[1])[0]?.[0] || null,
+    // How old titles were when you rated them (rated year minus release year).
+    medianAge: median(titles.filter((m) => m.releaseYear > 0 && m.ratedYear >= m.releaseYear).map((m) => m.ratedYear - m.releaseYear)),
+  };
+};
+
+/**
+ * This year against the closest earlier year with ratings, plus all-time
+ * totals. Null when the export holds only one year.
+ */
+export const compareYears = (all, year) => {
+  if (!all?.length || !year) return null;
+  const earlier = [...new Set(all.map((m) => m.ratedYear).filter((y) => y && y < year))].sort((a, b) => b - a);
+  const firstYear = Math.min(...all.map((m) => m.ratedYear).filter(Boolean));
+  const upToNow = all.filter((m) => m.ratedYear && m.ratedYear <= year);
+  if (!earlier.length) return null;
+  const prevYear = earlier[0];
+  const now = yearSummary(all.filter((m) => m.ratedYear === year));
+  const then = yearSummary(all.filter((m) => m.ratedYear === prevYear));
+  return {
+    prevYear,
+    now,
+    then,
+    change: then.count ? Math.round(((now.count - then.count) / then.count) * 100) : null,
+    since: { year: firstYear, count: upToNow.length },
+  };
+};
+
+/**
+ * @param data   the selected year's titles
+ * @param context optional { all, year }: the whole export, for the year-over-year block
+ */
+export const calculateStats = (data, context = {}) => {
   if (!data || data.length === 0) {
     return getDefaultStats();
   }
@@ -120,10 +247,8 @@ export const calculateStats = (data) => {
       titleType: m.titleType || 'Movie'
     }));
 
-  // Top rated movies
-  const topRatedMovies = [...data]
-    .filter(m => m.rating >= 8)
-    .sort((a, b) => b.rating - a.rating)
+  // Favourites (no episodes), best first; see rankFavourites.
+  const topRatedMovies = rankFavourites(data)
     .slice(0, 10)
     .map(m => ({ 
       id: m.id,
@@ -172,7 +297,12 @@ export const calculateStats = (data) => {
     .map(m => ({ title: m.title, releaseYear: m.releaseYear }))[0] || null;
 
   return {
+    year: context.year ?? null,
     totalMovies,
+    topShows: rollUpShows(data, context.all || data),
+    deepCuts: deepCuts(data),
+    busiestDay: busiestDay(data),
+    thenAndNow: compareYears(context.all, context.year),
     imdbComparison,
     biggestDisagreement,
     perfectTens,
@@ -229,6 +359,10 @@ const getMostCommonRating = (data) => {
 
 const getDefaultStats = () => ({
   totalMovies: 0,
+  topShows: [],
+  deepCuts: null,
+  busiestDay: null,
+  thenAndNow: null,
   averageRating: 0,
   highestRated: null,
   lowestRated: null,
