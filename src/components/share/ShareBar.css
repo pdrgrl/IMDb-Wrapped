@@ -1,0 +1,142 @@
+.share-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(18, 18, 18, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.share-bar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.share-bar-year select {
+  height: 44px;
+  padding: 0 12px;
+  background: transparent;
+  color: #f4f4f4;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-bar-year select option {
+  background: #1f1f1f;
+}
+
+.share-bar-format {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.share-bar-format button {
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #b8b8b8;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.share-bar-format button.is-on {
+  background: #f4f4f4;
+  color: #121212;
+}
+
+.share-bar-ratio {
+  font-weight: 400;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-bar-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.share-bar-primary,
+.share-bar-secondary {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.share-bar-primary {
+  border: 0;
+  background: #ffd700;
+  color: #121212;
+}
+
+.share-bar-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #f4f4f4;
+}
+
+.share-bar button:disabled,
+.share-bar select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.share-bar button:focus-visible,
+.share-bar select:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
+}
+
+.share-bar-status {
+  max-width: 1200px;
+  margin: 0 auto;
+  font-size: 0.8rem;
+  color: #b8b8b8;
+  text-align: right;
+}
+
+.share-bar-status:empty {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .share-bar-inner {
+    gap: 8px;
+  }
+
+  .share-bar-format button {
+    padding: 0 9px;
+  }
+
+  .share-bar-ratio {
+    display: none;
+  }
+
+  .share-bar-primary,
+  .share-bar-secondary {
+    padding: 0 14px;
+  }
+}

@@ -52,7 +52,7 @@
   object-fit: cover;
 }
 
-.poster-placeholder {
+.poster-frame .poster-tile {
   height: 100%;
   display: flex;
   align-items: center;

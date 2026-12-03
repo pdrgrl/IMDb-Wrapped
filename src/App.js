@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import CSVUpload from './components/CSVUpload';
 import KeysPanel from './components/KeysPanel';
 import WrappedReport from './components/WrappedReport';
+import StoryView from './components/story/StoryView';
+import ShareBar from './components/share/ShareBar';
+import { generateCharacterRole } from './utils/characterRoles';
 import { useKeys } from './hooks/useKeys';
 import { useWrapped } from './hooks/useWrapped';
 import { TMDB_ATTRIBUTION } from './utils/media';
@@ -10,7 +13,16 @@ import './App.css';
 function App() {
   const { keys, update, forget } = useKeys();
   const { state, load, selectYear, reset } = useWrapped(keys);
-  const year = state.status === 'ready' ? state.year : null;
+  const ready = state.status === 'ready';
+  const year = ready ? state.year : null;
+  // Story opens first; the Full report is one tap away. A UI preference, not report state.
+  const [view, setView] = useState('story');
+
+  const titles = useMemo(
+    () => (ready ? state.data.filter((m) => m.ratedYear === state.year) : []),
+    [ready, state.data, state.year]
+  );
+  const role = useMemo(() => (ready ? generateCharacterRole(state.stats) : null), [ready, state.stats]);
 
   const uploadScreen = (
     <>
@@ -20,7 +32,7 @@ function App() {
   );
 
   return (
-    <div className="app">
+    <div className={`app${ready ? ' has-share-bar' : ''}`}>
       <div className="app-container">
         <header className="app-header">
           <h1>🎬 IMDb Wrapped{year ? ` ${year}` : ''}</h1>
@@ -42,27 +54,51 @@ function App() {
           {state.status === 'ready' && (
             <>
               <div className="report-toolbar">
-                {state.years.length > 1 && (
-                  <div className="year-selector">
-                    <label htmlFor="year-select">Year</label>
-                    <select
-                      id="year-select"
-                      value={state.year}
-                      onChange={(e) => selectYear(parseInt(e.target.value, 10))}
+                <div className="view-toggle" role="group" aria-label="Report view">
+                  {[
+                    ['story', 'Story'],
+                    ['full', 'Full report'],
+                  ].map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={view === id}
+                      className={view === id ? 'is-on' : ''}
+                      onClick={() => setView(id)}
                     >
-                      {state.years.map((y) => (
-                        <option key={y} value={y}>
-                          {y}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <button type="button" className="reset-btn" onClick={reset}>
-                  Upload a different CSV
+                  New CSV
                 </button>
               </div>
-              <WrappedReport report={state} rpdbKey={keys.rpdb} />
+
+              {view === 'story' ? (
+                <StoryView
+                  key={state.year}
+                  titles={titles}
+                  stats={state.stats}
+                  role={role}
+                  year={state.year}
+                  insights={state.insights}
+                  media={state.media}
+                  rpdbKey={keys.rpdb}
+                />
+              ) : (
+                <WrappedReport report={state} rpdbKey={keys.rpdb} />
+              )}
+
+              <ShareBar
+                year={state.year}
+                years={state.years}
+                onSelectYear={selectYear}
+                stats={state.stats}
+                role={role}
+                rpdbKey={keys.rpdb}
+                media={state.media}
+              />
             </>
           )}
         </main>

@@ -1,5 +1,6 @@
 .app {
   min-height: 100vh;
+  overflow-x: clip;
   padding: 20px;
   background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
 }
@@ -65,6 +66,38 @@
 .app-footer a {
   color: #ffd700;
   text-underline-offset: 2px;
+}
+
+.app.has-share-bar {
+  padding-bottom: 110px;
+}
+
+.view-toggle {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.view-toggle button {
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #b8b8b8;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.view-toggle button.is-on {
+  background: #f4f4f4;
+  color: #121212;
+}
+
+.view-toggle button:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
 }
 
 .reset-btn {
@@ -180,5 +213,42 @@
 
   .year-selector select {
     min-width: 100px;
+  }
+}
+
+/* Phones, report open: the story owns the screen, so the header shrinks to one line. */
+@media (max-width: 640px) {
+  .app.has-share-bar {
+    padding-top: 10px;
+  }
+
+  .app.has-share-bar .app-header {
+    margin-bottom: 10px;
+    animation: none;
+  }
+
+  .app.has-share-bar .app-header h1 {
+    font-size: 1.4rem;
+    margin-bottom: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .app.has-share-bar .app-header p {
+    display: none;
+  }
+
+  .app.has-share-bar .app-content {
+    gap: 12px;
+  }
+
+  .app.has-share-bar .report-toolbar {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .app.has-share-bar .reset-btn {
+    padding: 8px 10px;
+    font-size: 0.85rem;
   }
 }

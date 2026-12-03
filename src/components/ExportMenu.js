@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { exportAsImage, exportAsPDF, shareOnTwitter, shareOnLinkedIn } from '../utils/exportUtils';
+import { exportAsImage, exportAsPDF } from '../utils/exportUtils';
 import './ExportMenu.css';
 
 /**
@@ -52,21 +52,13 @@ const ExportMenu = ({ year, ready = true, pending = [] }) => {
     }
   };
 
-  const handleShare = (platform) => {
-    const text = `🎬 Check out my ${year} IMDb Wrapped! See what movies I watched and my favorite films of the year. #IMDbWrapped #MovieNight`;
-    if (platform === 'twitter') {
-      shareOnTwitter(text);
-    } else if (platform === 'linkedin') {
-      shareOnLinkedIn(text);
-    }
-  };
-
   const exportLabel = (format, idle) =>
     exp.status === 'exporting' && exp.format === format ? '⏳ Exporting...' : idle;
 
   return (
     <section className="export-menu" data-html2canvas-ignore="true">
-      <h2 className="section-title">🎉 Share Your Wrapped</h2>
+      <h2 className="section-title">More downloads</h2>
+      <p className="export-intro">The whole report as one file. For posting, use Save card in the bar below.</p>
 
       <div className="button-grid">
         <button
@@ -75,7 +67,7 @@ const ExportMenu = ({ year, ready = true, pending = [] }) => {
           onClick={() => handleExport('image')}
           disabled={exportDisabled}
         >
-          {exportLabel('image', '🖼️ Save as Image')}
+          {exportLabel('image', 'Full report as image')}
         </button>
 
         <button
@@ -84,26 +76,9 @@ const ExportMenu = ({ year, ready = true, pending = [] }) => {
           onClick={() => handleExport('pdf')}
           disabled={exportDisabled}
         >
-          {exportLabel('pdf', '📄 Save as PDF')}
+          {exportLabel('pdf', 'Full report as PDF')}
         </button>
 
-        <button
-          type="button"
-          className="export-btn share-twitter"
-          onClick={() => handleShare('twitter')}
-          disabled={busy}
-        >
-          𝕏 Share on X
-        </button>
-
-        <button
-          type="button"
-          className="export-btn share-linkedin"
-          onClick={() => handleShare('linkedin')}
-          disabled={busy}
-        >
-          💼 Share on LinkedIn
-        </button>
       </div>
 
       <div role="status" aria-live="polite">

@@ -59,6 +59,13 @@
   cursor: not-allowed;
 }
 
+.export-intro {
+  margin: -16px 0 20px;
+  text-align: center;
+  color: #b8b8b8;
+  font-size: 0.9rem;
+}
+
 .export-hint {
   margin: 0;
   text-align: center;

@@ -1,0 +1,226 @@
+.story {
+  margin: 0 calc(50% - 50vw);
+}
+
+.story-stage {
+  position: relative;
+  /* Viewport minus the compact header, toolbar and share bar. */
+  height: clamp(480px, calc(100dvh - 190px), 920px);
+  overflow: hidden;
+  background: #121212;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* The wall is tilted around the stage centre; the spotlight move happens inside. */
+.story-tilt {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-4deg);
+  transform-origin: 50% 50%;
+}
+
+.story-wall {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max(125%, calc(var(--cols) * 120px));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 8px;
+  transform-origin: 0 0;
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.story-tile {
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #262626;
+  opacity: 0.2;
+  transition: opacity 450ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 450ms ease-out;
+}
+
+.story-tile.is-lit {
+  opacity: 1;
+}
+
+.story-tile.is-focus {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 0 0 2px #ffd700, 0 18px 40px rgba(0, 0, 0, 0.75);
+}
+
+.story-tile img,
+.story-tile .poster-tile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story-tile .poster-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #e6e6e6;
+  background: linear-gradient(160deg, #3a3a3a, #1c1c1c);
+}
+
+.story-top {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  z-index: 3;
+  font-size: 0.85rem;
+  color: rgba(244, 244, 244, 0.75);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.story-caption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  padding: 22px 20px 14px;
+  border-radius: 16px;
+  background: rgba(18, 18, 18, 0.94);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+  cursor: default;
+}
+
+.story-caption-body {
+  animation: storyCaptionIn 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes storyCaptionIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.story-label {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(244, 244, 244, 0.65);
+}
+
+.story-headline {
+  margin: 8px 0 0;
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #f4f4f4;
+  text-wrap: balance;
+}
+
+.story-headline em {
+  font-style: normal;
+  color: #ffd700;
+}
+
+.story-text {
+  margin: 10px 0 0;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: rgba(244, 244, 244, 0.82);
+  max-width: 60ch;
+}
+
+.story-nav {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.story-nav button {
+  min-width: 72px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  background: transparent;
+  color: #f4f4f4;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.story-nav button:last-child {
+  background: #f4f4f4;
+  color: #121212;
+  border-color: #f4f4f4;
+}
+
+.story-nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.story-nav button:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
+}
+
+.story-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.story-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(244, 244, 244, 0.3);
+  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.story-dots span.is-on {
+  width: 18px;
+  background: #f4f4f4;
+}
+
+@media (min-width: 1000px) {
+  .story-caption {
+    left: max(32px, calc(50vw - 600px));
+    right: auto;
+    bottom: 32px;
+    width: 440px;
+  }
+
+  .story-top {
+    left: max(32px, calc(50vw - 600px));
+    top: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-wall,
+  .story-tile,
+  .story-dots span {
+    transition: opacity 200ms linear;
+  }
+
+  .story-caption-body {
+    animation: storyCaptionFade 200ms linear both;
+  }
+
+  @keyframes storyCaptionFade {
+    from {
+      opacity: 0;
+    }
+  }
+}

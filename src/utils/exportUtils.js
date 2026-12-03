@@ -126,14 +126,3 @@ export const exportAsPDF = async (elementId, filename = 'imdb-wrapped.pdf') => {
     throw error;
   }
 };
-
-export const shareOnTwitter = (text, url = window.location.href) => {
-  const encodedText = encodeURIComponent(text);
-  const twitterUrl = `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodeURIComponent(url)}`;
-  window.open(twitterUrl, '_blank', 'width=550,height=420');
-};
-
-export const shareOnLinkedIn = (text, url = window.location.href) => {
-  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-  window.open(linkedInUrl, '_blank', 'width=550,height=420');
-};
