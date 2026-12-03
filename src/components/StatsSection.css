@@ -4,7 +4,7 @@
 
 .section-title {
   font-size: 2.2rem;
-  color: #ffd700;
+  color: #f4f4f4;
   margin-bottom: 30px;
   text-align: center;
   font-weight: 700;
@@ -47,15 +47,15 @@
 
 /* IMDb Comparison Section */
 .comparison-section {
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.08) 0%, rgba(255, 215, 0, 0.03) 100%);
-  border: 1px solid rgba(255, 215, 0, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 30px;
   margin-bottom: 40px;
 }
 
 .comparison-section h3 {
-  color: #ffd700;
+  color: #f4f4f4;
   margin-bottom: 20px;
   font-size: 1.3rem;
   text-align: center;
@@ -76,19 +76,22 @@
 
 .comparison-card {
   background: rgba(255, 255, 255, 0.05);
-  border: 2px solid rgba(255, 215, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   padding: 20px;
   text-align: center;
-  transition: all 0.3s ease;
 }
 
 .comparison-card.imdb-rating {
   border-color: rgba(100, 150, 200, 0.4);
 }
 
+.comparison-card.difference .comparison-value {
+  color: #ffd700;
+}
+
 .comparison-card.difference {
-  border-color: rgba(255, 215, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .comparison-card.harsher {
@@ -103,12 +106,10 @@
   color: #b8b8b8;
   font-size: 0.85rem;
   margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
 }
 
 .comparison-value {
-  color: #ffd700;
+  color: #f4f4f4;
   font-size: 2.2rem;
   font-weight: 900;
   line-height: 1;
@@ -130,23 +131,17 @@
 
 .extreme-card {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 215, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 25px;
-  transition: all 0.3s ease;
 }
 
 .extreme-card.lowest {
-  border-left: 4px solid #ff6b6b;
 }
 
-.extreme-card:hover {
-  background: rgba(255, 215, 0, 0.08);
-  transform: translateY(-3px);
-}
 
 .extreme-label {
-  color: #ffd700;
+  color: #b8b8b8;
   font-size: 0.9rem;
   margin-bottom: 8px;
   font-weight: 600;
@@ -164,22 +159,22 @@
 }
 
 .extreme-rating {
-  color: #ffd700;
+  color: #f4f4f4;
   font-size: 1.8rem;
   font-weight: 700;
 }
 
 /* Content Types Section */
 .content-types-section {
-  background: rgba(255, 215, 0, 0.05);
-  border: 1px solid rgba(255, 215, 0, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 30px;
   margin-bottom: 40px;
 }
 
 .content-types-section h3 {
-  color: #ffd700;
+  color: #f4f4f4;
   margin-bottom: 20px;
   font-size: 1.3rem;
 }
@@ -192,20 +187,12 @@
 
 .content-type-card {
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 215, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   padding: 20px;
   text-align: center;
-  transition: all 0.3s ease;
-  cursor: pointer;
 }
 
-.content-type-card:hover {
-  background: rgba(255, 215, 0, 0.12);
-  border-color: rgba(255, 215, 0, 0.4);
-  transform: translateY(-3px);
-  box-shadow: 0 5px 15px rgba(255, 215, 0, 0.1);
-}
 
 .type-emoji {
   font-size: 2rem;
@@ -221,7 +208,7 @@
 }
 
 .type-count {
-  color: #ffd700;
+  color: #f4f4f4;
   font-size: 1.5rem;
   font-weight: 700;
 }
@@ -236,15 +223,15 @@
 
 /* Decades Section */
 .decades-section {
-  background: rgba(255, 215, 0, 0.05);
-  border: 1px solid rgba(255, 215, 0, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 30px;
   margin-bottom: 40px;
 }
 
 .decades-section h3 {
-  color: #ffd700;
+  color: #f4f4f4;
   margin-bottom: 20px;
   font-size: 1.3rem;
 }
@@ -257,21 +244,15 @@
 
 .decade-card {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 215, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   padding: 15px;
   text-align: center;
-  transition: all 0.3s ease;
 }
 
-.decade-card:hover {
-  background: rgba(255, 215, 0, 0.1);
-  border-color: rgba(255, 215, 0, 0.4);
-  transform: translateY(-2px);
-}
 
 .decade-label {
-  color: #ffd700;
+  color: #f4f4f4;
   font-size: 1.2rem;
   font-weight: 700;
   margin-bottom: 5px;
@@ -284,15 +265,15 @@
 
 /* Top Rated Movies Section */
 .popular-movies-section {
-  background: rgba(255, 215, 0, 0.05);
-  border: 1px solid rgba(255, 215, 0, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 30px;
   margin-bottom: 40px;
 }
 
 .popular-movies-section h3 {
-  color: #ffd700;
+  color: #f4f4f4;
   margin-bottom: 20px;
   font-size: 1.3rem;
 }
@@ -308,20 +289,14 @@
   gap: 15px;
   padding: 15px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 215, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
-  transition: all 0.3s ease;
 }
 
-.movie-item:hover {
-  background: rgba(255, 215, 0, 0.08);
-  border-color: rgba(255, 215, 0, 0.3);
-  transform: translateX(5px);
-}
 
 .movie-votes {
   flex-shrink: 0;
-  color: #ffd700;
+  color: #b8b8b8;
   font-weight: 700;
   font-size: 0.95rem;
   min-width: 60px;
@@ -352,15 +327,15 @@
 
 /* Directors Section - Changed to vertical */
 .directors-section {
-  background: rgba(255, 215, 0, 0.05);
-  border: 1px solid rgba(255, 215, 0, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 30px;
   margin-bottom: 40px;
 }
 
 .directors-section h3 {
-  color: #ffd700;
+  color: #f4f4f4;
   margin-bottom: 20px;
   font-size: 1.3rem;
 }
@@ -378,13 +353,8 @@
   padding: 12px;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 8px;
-  transition: all 0.3s ease;
 }
 
-.director-item:hover {
-  background: rgba(255, 215, 0, 0.1);
-  transform: translateX(5px);
-}
 
 .director-rank {
   color: #ffd700;
@@ -400,7 +370,7 @@
 }
 
 .director-count {
-  color: #ffd700;
+  color: #b8b8b8;
   font-size: 0.85rem;
   font-weight: 600;
 }

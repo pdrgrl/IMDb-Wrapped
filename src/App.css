@@ -17,11 +17,8 @@
 }
 
 .app-header h1 {
-  font-size: 3.5rem;
-  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-size: 2.6rem;
+  color: #ffd700;
   margin-bottom: 10px;
   font-weight: 800;
   letter-spacing: -1px;
@@ -46,12 +43,6 @@
   gap: 12px 24px;
 }
 
-.year-selector {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-}
 
 .app-footer {
   margin-top: 60px;
@@ -138,54 +129,19 @@
 
 .reset-btn:hover {
   color: #fff;
-  border-color: rgba(255, 215, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
-.reset-btn:focus-visible,
-.year-selector select:focus-visible {
+.reset-btn:focus-visible {
   outline: 2px solid #ffd700;
   outline-offset: 2px;
 }
 
-.year-selector label {
-  color: #ffd700;
-  font-weight: 600;
-  font-size: 1rem;
-}
 
-.year-selector select {
-  padding: 10px 15px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  border: 2px solid #ffd700;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  min-width: 120px;
-}
 
-.year-selector select:hover:not(:disabled) {
-  background: rgba(255, 215, 0, 0.15);
-  box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
-}
 
-.year-selector select:focus {
-  outline: none;
-  background: rgba(255, 215, 0, 0.2);
-  box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
-}
 
-.year-selector select:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 
-.year-selector select option {
-  background: #2d2d2d;
-  color: #fff;
-}
 
 .error-alert {
   padding: 15px 20px;
@@ -235,9 +191,6 @@
     flex-direction: column;
   }
 
-  .year-selector select {
-    min-width: 100px;
-  }
 }
 
 /* Phones, report open: the story owns the screen, so the header shrinks to one line. */

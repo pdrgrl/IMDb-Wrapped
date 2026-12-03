@@ -17,42 +17,24 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  transition: border-color 0.2s ease;
 }
 
 .export-image,
 .export-pdf {
-  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
-  color: #1a1a1a;
+  background: transparent;
+  color: #f4f4f4;
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .export-image:hover:not(:disabled),
 .export-pdf:hover:not(:disabled) {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 16px rgba(255, 215, 0, 0.3);
+  border-color: #ffd700;
 }
 
-.share-twitter {
-  background: #1DA1F2;
-  color: white;
-}
 
-.share-twitter:hover:not(:disabled) {
-  background: #1a91da;
-  transform: translateY(-3px);
-}
 
-.share-linkedin {
-  background: #0A66C2;
-  color: white;
-}
 
-.share-linkedin:hover:not(:disabled) {
-  background: #084ca3;
-  transform: translateY(-3px);
-}
 
 .export-btn:disabled {
   opacity: 0.6;

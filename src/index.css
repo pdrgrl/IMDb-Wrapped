@@ -40,10 +40,22 @@ input, textarea, select {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #ffd700;
+  background: #4a4a4a;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ffed4e;
+  background: #6a6a6a;
+}
+
+/* Reduced motion: keyframe animations finish at once. Story view keeps its
+   own short opacity transitions (see StoryView.css). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
