@@ -123,7 +123,7 @@ const StatsSection = ({ stats }) => {
           <div className="content-types-grid">
             {stats.contentTypes.map((type, idx) => (
               <div key={idx} className="content-type-card">
-                <div className="type-emoji" aria-hidden="true">{typeEmojis[type.type] || '📺'}</div>
+                <div className="content-type-icon" aria-hidden="true">{typeEmojis[type.type] || '📺'}</div>
                 <div className="type-label">{type.type}</div>
                 <div className="type-count">{type.count}</div>
               </div>

@@ -17,12 +17,12 @@
   flex-direction: column;
 }
 
-.share-card.story {
+.share-card--story {
   height: 1920px;
   padding: 120px 96px 96px;
 }
 
-.share-card.feed {
+.share-card--feed {
   height: 1350px;
   padding: 80px 80px 64px;
 }
@@ -46,11 +46,11 @@
   color: rgba(244, 244, 244, 0.7);
 }
 
-.feed .share-card-year {
+.share-card--feed .share-card-year {
   font-size: 150px;
 }
 
-.feed .share-card-on {
+.share-card--feed .share-card-on {
   font-size: 48px;
 }
 
@@ -62,7 +62,7 @@
   height: 840px;
 }
 
-.feed .share-card-wall {
+.share-card--feed .share-card-wall {
   margin-top: 48px;
   height: 600px;
 }
@@ -94,18 +94,18 @@
 }
 
 /* Story content box is 888px wide (1080 - 2 x 96): #1 large, #2 and #3 stacked. */
-.story .p0 { left: 0; top: 0; width: 560px; height: 840px; z-index: 2; }
-.story .p1 { left: 616px; top: 0; width: 272px; height: 408px; }
-.story .p2 { left: 616px; top: 432px; width: 272px; height: 408px; }
-.story .p3,
-.story .p4 { display: none; }
+.share-card--story .p0 { left: 0; top: 0; width: 560px; height: 840px; z-index: 2; }
+.share-card--story .p1 { left: 616px; top: 0; width: 272px; height: 408px; }
+.share-card--story .p2 { left: 616px; top: 432px; width: 272px; height: 408px; }
+.share-card--story .p3,
+.share-card--story .p4 { display: none; }
 
 /* Feed content box is 920px wide (1080 - 2 x 80): #1 large, #2 to #5 in a 2 x 2 grid. */
-.feed .p0 { left: 0; top: 0; width: 400px; height: 600px; z-index: 2; }
-.feed .p1 { left: 432px; top: 0; width: 192px; height: 288px; }
-.feed .p2 { left: 648px; top: 0; width: 192px; height: 288px; }
-.feed .p3 { left: 432px; top: 312px; width: 192px; height: 288px; }
-.feed .p4 { left: 648px; top: 312px; width: 192px; height: 288px; }
+.share-card--feed .p0 { left: 0; top: 0; width: 400px; height: 600px; z-index: 2; }
+.share-card--feed .p1 { left: 432px; top: 0; width: 192px; height: 288px; }
+.share-card--feed .p2 { left: 648px; top: 0; width: 192px; height: 288px; }
+.share-card--feed .p3 { left: 432px; top: 312px; width: 192px; height: 288px; }
+.share-card--feed .p4 { left: 648px; top: 312px; width: 192px; height: 288px; }
 
 .share-card-rank {
   position: absolute;
@@ -123,11 +123,11 @@
   font-size: 160px;
 }
 
-.feed .share-card-rank {
+.share-card--feed .share-card-rank {
   font-size: 48px;
 }
 
-.feed .p0 .share-card-rank {
+.share-card--feed .p0 .share-card-rank {
   font-size: 110px;
 }
 
@@ -144,7 +144,7 @@
   color: #ffd700;
 }
 
-.feed .share-card-role {
+.share-card--feed .share-card-role {
   font-size: 56px;
 }
 
@@ -155,7 +155,7 @@
   gap: 32px;
 }
 
-.feed .share-card-numbers {
+.share-card--feed .share-card-numbers {
   margin-top: 40px;
 }
 
@@ -173,7 +173,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.feed .share-card-numbers dd {
+.share-card--feed .share-card-numbers dd {
   font-size: 84px;
 }
 
@@ -183,7 +183,7 @@
   color: rgba(244, 244, 244, 0.7);
 }
 
-.feed .share-card-numbers dt {
+.share-card--feed .share-card-numbers dt {
   font-size: 26px;
 }
 
@@ -193,7 +193,7 @@
   color: rgba(244, 244, 244, 0.6);
 }
 
-.feed .share-card-foot {
+.share-card--feed .share-card-foot {
   margin-top: 40px;
   font-size: 24px;
 }

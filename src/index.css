@@ -69,3 +69,19 @@ input, textarea, select {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Section headings shared by the report sections. */
+.section-title {
+  font-size: 2.2rem;
+  color: #f4f4f4;
+  margin-bottom: 30px;
+  text-align: center;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .section-title {
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+  }
+}

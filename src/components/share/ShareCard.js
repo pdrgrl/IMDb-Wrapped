@@ -9,7 +9,7 @@ import './ShareCard.css';
  */
 const ShareCard = ({ format, year, role, posters, numbers, rpdbKey, byId, host }) => (
   <div className="share-card-stage" aria-hidden="true">
-    <div className={`share-card ${format}`} data-share-card={format}>
+    <div className={`share-card share-card--${format}`} data-share-card={format}>
       <div className="share-card-head">
         <span className="share-card-year">{year}</span>
         <span className="share-card-on">on IMDb</span>
