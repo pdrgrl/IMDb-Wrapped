@@ -1,30 +1,46 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { exportAsImage, exportAsPDF, shareOnTwitter, shareOnLinkedIn } from '../utils/exportUtils';
 import './ExportMenu.css';
 
-const ExportMenu = () => {
-  const [loading, setLoading] = useState(null);
-  const [message, setMessage] = useState(null);
+/**
+ * Export states:
+ *   { status: 'idle' }
+ *   { status: 'exporting', format }
+ *   { status: 'done', format }        -> back to idle after 3s
+ *   { status: 'failed', message }     -> stays until the next export
+ * Exports wait until `ready` (insights loaded), so a capture never shows a
+ * half-built report.
+ */
+const EXPORTERS = {
+  image: { run: exportAsImage, ext: 'png', label: 'PNG' },
+  pdf: { run: exportAsPDF, ext: 'pdf', label: 'PDF' },
+};
 
-  const handleExport = async (type) => {
-    setLoading(type);
+const ExportMenu = ({ year, ready = true }) => {
+  const [exp, setExp] = useState({ status: 'idle' });
+
+  useEffect(() => {
+    if (exp.status !== 'done') return undefined;
+    const timer = setTimeout(() => setExp({ status: 'idle' }), 3000);
+    return () => clearTimeout(timer);
+  }, [exp]);
+
+  const busy = exp.status === 'exporting';
+  const exportDisabled = busy || !ready;
+
+  const handleExport = async (format) => {
+    const { run } = EXPORTERS[format];
+    setExp({ status: 'exporting', format });
     try {
-      if (type === 'image') {
-        await exportAsImage('wrapped-report', 'imdb-wrapped-2025.png');
-      } else if (type === 'pdf') {
-        await exportAsPDF('wrapped-report', 'imdb-wrapped-2025.pdf');
-      }
-      setMessage(`✓ Exported as ${type.toUpperCase()}!`);
-      setTimeout(() => setMessage(null), 3000);
+      await run('wrapped-report', `imdb-wrapped-${year}.${EXPORTERS[format].ext}`);
+      setExp({ status: 'done', format });
     } catch (error) {
-      setMessage(`✗ Export failed: ${error.message}`);
-    } finally {
-      setLoading(null);
+      setExp({ status: 'failed', message: error.message });
     }
   };
 
   const handleShare = (platform) => {
-    const text = '🎬 Check out my 2025 IMDb Wrapped! See what movies I watched and my favorite films of the year. #IMDbWrapped #MovieNight';
+    const text = `🎬 Check out my ${year} IMDb Wrapped! See what movies I watched and my favorite films of the year. #IMDbWrapped #MovieNight`;
     if (platform === 'twitter') {
       shareOnTwitter(text);
     } else if (platform === 'linkedin') {
@@ -32,49 +48,60 @@ const ExportMenu = () => {
     }
   };
 
+  const exportLabel = (format, idle) =>
+    exp.status === 'exporting' && exp.format === format ? '⏳ Exporting...' : idle;
+
   return (
-    <section className="export-menu">
+    <section className="export-menu" data-html2canvas-ignore="true">
       <h2 className="section-title">🎉 Share Your Wrapped</h2>
 
       <div className="button-grid">
         <button
+          type="button"
           className="export-btn export-image"
           onClick={() => handleExport('image')}
-          disabled={loading === 'image'}
+          disabled={exportDisabled}
         >
-          {loading === 'image' ? '⏳ Exporting...' : '🖼️ Save as Image'}
+          {exportLabel('image', '🖼️ Save as Image')}
         </button>
 
         <button
+          type="button"
           className="export-btn export-pdf"
           onClick={() => handleExport('pdf')}
-          disabled={loading === 'pdf'}
+          disabled={exportDisabled}
         >
-          {loading === 'pdf' ? '⏳ Exporting...' : '📄 Save as PDF'}
+          {exportLabel('pdf', '📄 Save as PDF')}
         </button>
 
         <button
+          type="button"
           className="export-btn share-twitter"
           onClick={() => handleShare('twitter')}
-          disabled={loading !== null}
+          disabled={busy}
         >
           𝕏 Share on X
         </button>
 
         <button
+          type="button"
           className="export-btn share-linkedin"
           onClick={() => handleShare('linkedin')}
-          disabled={loading !== null}
+          disabled={busy}
         >
           💼 Share on LinkedIn
         </button>
       </div>
 
-      {message && (
-        <div className={`status-message ${message.startsWith('✓') ? 'success' : 'error'}`}>
-          {message}
-        </div>
-      )}
+      <div role="status" aria-live="polite">
+        {!ready && <p className="export-hint">Image and PDF unlock when your insights finish.</p>}
+        {exp.status === 'done' && (
+          <div className="status-message success">✓ Exported as {EXPORTERS[exp.format].label}!</div>
+        )}
+        {exp.status === 'failed' && (
+          <div className="status-message error">✗ Export failed: {exp.message}. Try again.</div>
+        )}
+      </div>
     </section>
   );
 };

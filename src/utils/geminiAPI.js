@@ -33,16 +33,21 @@ const parseRetryAfter = (errorMessage) => {
   return 60000; // Default 1 minute
 };
 
+/**
+ * Returns { items, source }. `source` is 'ai' when Gemini answered with
+ * usable insights, else 'fallback' (built-in insights from the stats).
+ * Never throws: every failure path resolves to fallback insights.
+ */
 export const generateInsights = async (stats, retryCount = 0) => {
   // Check if quota is still exceeded
   if (isQuotaExceeded()) {
     console.warn('Gemini API quota exceeded. Using fallback insights.');
-    return getFallbackInsights(stats);
+    return fallback(stats);
   }
 
   if (!API_KEY) {
     console.warn('Gemini API key not configured. Using fallback insights.');
-    return getFallbackInsights(stats);
+    return fallback(stats);
   }
 
   const prompt = createPrompt(stats);
@@ -89,7 +94,7 @@ export const generateInsights = async (stats, retryCount = 0) => {
         console.warn(
           `Gemini API quota exceeded. Fallback mode for ${(waitTime / 1000).toFixed(1)}s`
         );
-        return getFallbackInsights(stats);
+        return fallback(stats);
       }
 
       // Retry on other errors (max 2 retries)
@@ -105,15 +110,19 @@ export const generateInsights = async (stats, retryCount = 0) => {
     const data = await response.json();
     const content = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
-    console.log('Raw API response:', content); // Debug log
     const parsed = parseInsights(content);
-    console.log('Parsed insights:', parsed); // Debug log
-    return parsed;
+    if (parsed.length === 0) {
+      console.warn('Gemini response had no usable insights. Using fallback insights.');
+      return fallback(stats);
+    }
+    return { items: parsed, source: 'ai' };
   } catch (error) {
     console.warn('Gemini API error, using fallback insights:', error.message);
-    return getFallbackInsights(stats);
+    return fallback(stats);
   }
 };
+
+const fallback = (stats) => ({ items: getFallbackInsights(stats), source: 'fallback' });
 
 const createPrompt = (stats) => {
   const {
@@ -122,15 +131,12 @@ const createPrompt = (stats) => {
     avgImdbRating,
     ratingDifference,
     harsherThanAverage,
-    ratingTendency,
     topGenres,
     topDirectors,
     mostVoted,
     topRatedMovies,
     decadeStats,
     contentTypes,
-    totalHoursWatched,
-    mostCommonRating,
   } = stats;
 
   const genreList = topGenres?.slice(0, 3).map(g => `${g.name} (${g.count})`).join(', ') || 'Various';
@@ -184,9 +190,6 @@ const parseInsights = (content) => {
       }
     }
   }
-  
-  // Log for debugging
-  console.log(`Parsed ${insights.length} insights from content`);
   
   return insights.slice(0, 5);
 };

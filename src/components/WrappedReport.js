@@ -33,7 +33,7 @@ const WrappedReport = ({ stats, insights, selectedYear }) => {
 
       <StatsSection stats={stats} />
       <InsightsSection insights={insights} />
-      <ExportMenu />
+      <ExportMenu year={selectedYear} ready={insights?.status === 'done'} />
     </div>
   );
 };

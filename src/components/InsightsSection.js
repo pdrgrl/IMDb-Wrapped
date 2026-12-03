@@ -35,31 +35,46 @@ const renderItalics = (text) => {
   });
 };
 
+// insights: { status: 'loading' } | { status: 'done', items, source: 'ai' | 'fallback' }
 const InsightsSection = ({ insights }) => {
+  const loading = insights?.status !== 'done';
+  const items = loading ? [] : insights.items;
+  const isAI = !loading && insights.source === 'ai';
+
   return (
-    <section className="insights-section">
-      <h2 className="section-title">💡 AI Insights</h2>
+    <section className="insights-section" aria-busy={loading}>
+      <h2 className="section-title">{isAI ? '💡 AI Insights' : '💡 Insights'}</h2>
 
-      <div className="insights-grid">
-        {insights && insights.length > 0 ? (
-          insights.map((insight, idx) => {
-            // Handle both string and object formats for backwards compatibility
-            const text = typeof insight === 'string' ? insight : insight.text;
-            const emoji = typeof insight === 'object' ? insight.emoji : '💡';
-
-            return (
-              <div key={idx} className="insight-card">
-                <div className="insight-emoji">{emoji}</div>
-                <p className="insight-text">{renderMarkdown(text)}</p>
-              </div>
-            );
-          })
-        ) : (
-          <div className="insight-card">
-            <p className="insight-text">Loading insights...</p>
+      <div className="insights-grid" aria-live="polite">
+        {loading && (
+          <div className="insight-card insight-card--pending">
+            <p className="insight-text">Writing your insights…</p>
           </div>
         )}
+
+        {!loading && items.length === 0 && (
+          <div className="insight-card">
+            <p className="insight-text">No insights for this year. Your stats above are complete.</p>
+          </div>
+        )}
+
+        {items.map((insight, idx) => {
+          // Handle both string and object formats for backwards compatibility
+          const text = typeof insight === 'string' ? insight : insight.text;
+          const emoji = typeof insight === 'object' ? insight.emoji : '💡';
+
+          return (
+            <div key={idx} className="insight-card">
+              <div className="insight-emoji">{emoji}</div>
+              <p className="insight-text">{renderMarkdown(text)}</p>
+            </div>
+          );
+        })}
       </div>
+
+      {!loading && !isAI && items.length > 0 && (
+        <p className="insights-note">AI insights are unavailable right now. These come from your stats.</p>
+      )}
     </section>
   );
 };

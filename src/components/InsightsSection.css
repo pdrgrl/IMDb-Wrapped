@@ -24,6 +24,25 @@
   background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 215, 0, 0.05) 100%);
 }
 
+.insight-card--pending .insight-text {
+  color: #b8b8b8;
+  animation: insightPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes insightPulse {
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insight-card--pending .insight-text { animation: none; }
+}
+
+.insights-note {
+  margin: 12px 0 0;
+  color: #b8b8b8;
+  font-size: 0.85rem;
+}
+
 .insight-emoji {
   flex-shrink: 0;
   width: 40px;
