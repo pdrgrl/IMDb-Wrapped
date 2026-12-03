@@ -17,12 +17,24 @@ const SCORER = {
   Critical: 'A tough scorer',
 };
 
-// "Movie" -> "6 movies", "TV Series" -> "1 TV series".
+// IMDb's title types in British English: [one, many].
+const TYPE_WORDS = {
+  Movie: ['film', 'films'],
+  'TV Movie': ['TV film', 'TV films'],
+  'TV Series': ['series', 'series'],
+  'TV Mini Series': ['mini-series', 'mini-series'],
+  'TV Episode': ['episode', 'episodes'],
+  'TV Special': ['TV special', 'TV specials'],
+  'TV Short': ['short', 'shorts'],
+  Short: ['short', 'shorts'],
+  Video: ['video', 'videos'],
+  'Video Game': ['video game', 'video games'],
+};
+
+// "Movie" -> "6 films", "TV Series" -> "1 series".
 const typeCount = ({ type, count }) => {
-  const words = type.split(' ').map((w) => (w === 'TV' ? w : w.toLowerCase()));
-  const last = words[words.length - 1];
-  if (count !== 1 && !last.endsWith('s')) words[words.length - 1] = `${last}s`;
-  return `${count} ${words.join(' ')}`;
+  const [one, many] = TYPE_WORDS[type] || [type.toLowerCase(), `${type.toLowerCase()}s`];
+  return `${count} ${count === 1 ? one : many}`;
 };
 
 const plural = (n, word) => `${n.toLocaleString('en-GB')} ${n === 1 ? word : `${word}s`}`;
@@ -54,7 +66,7 @@ const StatsSection = ({ stats }) => {
       note: `${COMPARISON[stats.imdbComparison]} (${gap > 0 ? '+' : ''}${stats.ratingDifference})`,
       accent: true,
     },
-    stats.deepCuts && {
+    stats.deepCuts?.count > 0 && {
       label: 'Deep cuts',
       value: `${stats.deepCuts.share}%`,
       note: 'Under 10,000 votes on IMDb',

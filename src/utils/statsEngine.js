@@ -47,18 +47,38 @@ export const rollUpShows = (titles, allTitles = titles) => {
 
 /**
  * Favourites, best first. Episodes are left out (they would crowd out whole
- * shows and films). Ties on your score break by how far you rated it above
- * IMDb, then by the date you rated it.
+ * shows and films). Ties on your score go to the one you rated most recently.
  */
 export const rankFavourites = (titles) =>
   titles
-    .filter((m) => !isEpisode(m) && m.rating >= 8)
-    .sort(
-      (a, b) =>
-        b.rating - a.rating ||
-        (b.rating - (b.imdbRating || b.rating)) - (a.rating - (a.imdbRating || a.rating)) ||
-        (a.dateRated || '').localeCompare(b.dateRated || '')
-    );
+    .filter((m) => kindOf(m) && m.rating >= 8)
+    .sort((a, b) => b.rating - a.rating || (b.dateRated || '').localeCompare(a.dateRated || ''));
+
+// "film" or "series"; null for episodes and anything that is neither (games, podcasts).
+const NOT_SCREEN = new Set(['Video Game', 'Podcast Series', 'Podcast Episode']);
+export const kindOf = (m) => {
+  if (isEpisode(m) || NOT_SCREEN.has(m.titleType)) return null;
+  return SERIES_TYPES.has(m.titleType) ? 'series' : 'film';
+};
+
+/**
+ * Up to 10 favourites of one kind: your highest scores, then shown newest
+ * rated first.
+ */
+export const favouritesOf = (titles, kind) =>
+  rankFavourites(titles)
+    .filter((m) => kindOf(m) === kind)
+    .slice(0, 10)
+    .sort((a, b) => (b.dateRated || '').localeCompare(a.dateRated || ''));
+
+const favouriteCard = (m) => ({
+  id: m.id,
+  title: m.title,
+  rating: m.rating,
+  imdbRating: m.imdbRating,
+  titleType: m.titleType || 'Movie',
+  dateRated: m.dateRated || '',
+});
 
 const DEEP_CUT_VOTES = 10000;
 
@@ -300,6 +320,7 @@ export const calculateStats = (data, context = {}) => {
     year: context.year ?? null,
     totalMovies,
     topShows: rollUpShows(data, context.all || data),
+    favourites: { films: favouritesOf(data, 'film').map(favouriteCard), series: favouritesOf(data, 'series').map(favouriteCard) },
     deepCuts: deepCuts(data),
     busiestDay: busiestDay(data),
     thenAndNow: compareYears(context.all, context.year),
@@ -360,6 +381,7 @@ const getMostCommonRating = (data) => {
 const getDefaultStats = () => ({
   totalMovies: 0,
   topShows: [],
+  favourites: { films: [], series: [] },
   deepCuts: null,
   busiestDay: null,
   thenAndNow: null,

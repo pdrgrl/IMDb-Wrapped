@@ -120,7 +120,7 @@ Rules:
 - Look for: big disagreements with IMDb (the "diff" column), changes across the months or against the previous year, clusters by decade, genre, director or show, and what separates the person's 10s from their lowest scores.
 - Do not restate totals: number of titles, average score, top genre or hours watched.
 - No praise, no jokes, no clichés. Do not use: cinephile, eclectic, journey, true fan, great taste, hidden gem.
-- Say "titles", not "movies", when the list includes TV.
+- Write in British English: "films", not "movies"; "series", not "shows"; "favourite". Say "titles" for films and series together.
 - Headline: at most 10 words. Detail: one sentence, at most 25 words.
 - Plain text only. No markdown, no emoji.
 

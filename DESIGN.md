@@ -45,7 +45,7 @@ Archivo, self-hosted from `@fontsource-variable/archivo` (no request to Google).
 | Block heading h3 | text, grey | 0.95rem | 600 |
 | Body | text | 0.95–1rem, line-height 1.5 | 400 |
 
-Caps only on the wordmark and the role name. Labels are sentence case. Numbers use `tabular-nums`.
+British English in all copy: films, series, favourite. Caps only on the wordmark and the role name. Labels are sentence case. Numbers use `tabular-nums`.
 
 ## No emoji
 
@@ -55,7 +55,7 @@ No emoji anywhere in the UI or the data (roles, insights, labels, messages). The
 
 - Radii: 6px (wall tiles), 10px (buttons, posters), 12px (cards, toggles), 16px (story caption), 18px (share card posters).
 - Report: open `.report-block` sections, 40px padding, split by a hairline (`rgba(255,255,255,0.08)`). No cards, no boxes.
-- Report order: header, Your favourites, The numbers (titles, your average, IMDb average, deep cuts, hours), Genres and scores, Directors and decades, Your shows, Then and now, Patterns, downloads.
+- Report order: header, Your favourites (Films, Series), The numbers (titles, your average, IMDb average, deep cuts, hours), Genres and scores, Directors and decades, Your shows, Then and now, Patterns, downloads.
 - Figures sit in one row (`.numbers`); pairs of charts or lists use `.report-pair` (two columns, stacking on phones); rankings use `.ranked` (gold number, name, grey count).
 - Touch targets: 38–44px tall.
 
@@ -76,7 +76,7 @@ No emoji anywhere in the UI or the data (roles, insights, labels, messages). The
 | Poster image | `components/PosterImage.js` | `prefer="rpdb"` (report top row: the ratings banner adds meaning) or `prefer="tmdb"` (Story wall, share card: clean art); falls back to the other source, then a title tile. `pending` shows an empty tile while TMDb loads |
 | Patterns | `components/InsightsSection.js` | Numbered headline + one-line detail; AI or built-in, same `{headline, detail}` shape |
 | Keys panel | `components/KeysPanel.js` | Upload screen, and in the report via the Keys drawer with "Use these keys" (re-runs insights and posters) |
-| Favourites | `components/PosterWall.js` | `statsEngine.rankFavourites`: no episodes; ties break by your lead over IMDb, then date rated. Five posters in one grid row (#1 wider, frames share a bottom edge; a sideways-scrolling row on phones), then "Close behind" as a score list. No rank numbers anywhere posters show (report, share card): most favourites tie |
+| Favourites | `components/PosterWall.js` | `statsEngine.favouritesOf`: up to 10 films and 10 series (no episodes, no games), picked by your score (ties to the newest rated), shown newest rated first. Per group: five equal posters (a sideways-scrolling row on phones) with score and date rated, then a list with date. No rank numbers anywhere posters show (report, share card) |
 | Your shows | `StatsSection.js` | Episodes grouped by show (`showNameOf`: longest series title in the export, else text before the first ": "); 2+ episodes; text only |
 | Then and now | `StatsSection.js` | `compareYears`: this year against the closest earlier year, as a two-column table (past muted, this year ink, header year gold); all-time count and busiest day below |
 | Charts | `GenreChart.js`, `RatingChart.js` | Labelled lists; bars `aria-hidden`; one spoken sentence per bar |

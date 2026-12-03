@@ -1,11 +1,11 @@
-/* One row of five: the first is wider; all share a bottom edge. */
+/* One row of five, equal size: the order is by date, not rank. */
 .poster-grid {
   list-style: none;
   margin: 0 0 8px;
   padding: 0;
   display: grid;
-  grid-template-columns: 1.45fr repeat(4, 1fr);
-  align-items: end;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: start;
   gap: 20px;
 }
 
@@ -75,8 +75,27 @@
   color: #ffd700;
 }
 
-.poster-wall .block-title {
-  margin-top: 32px;
+.poster-date {
+  margin: 0;
+  color: #a8a8a8;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.favourites-group + .favourites-group {
+  margin-top: 40px;
+}
+
+.favourites-heading {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f4f4f4;
+}
+
+.poster-grid + .score-list {
+  margin-top: 16px;
 }
 
 /* Close behind: title, your score, IMDb's score. */
@@ -88,7 +107,7 @@
 
 .score-list li {
   display: grid;
-  grid-template-columns: 1fr 4.5rem 5.5rem;
+  grid-template-columns: 1fr 4.5rem 5.5rem 4rem;
   align-items: baseline;
   gap: 12px;
   padding: 10px 0;
@@ -109,7 +128,8 @@
   font-weight: 600;
 }
 
-.score-list-imdb {
+.score-list-imdb,
+.score-list-date {
   color: #a8a8a8;
   font-size: 0.85rem;
   text-align: right;
@@ -132,7 +152,11 @@
   }
 
   .score-list li {
-    grid-template-columns: 1fr 3.5rem 4.5rem;
+    grid-template-columns: 1fr 3.5rem 3.5rem;
+  }
+
+  .score-list-imdb {
+    display: none;
   }
 }
 

@@ -105,7 +105,7 @@ export const validateCSV = (data) => {
 
   if (!hasRequiredFields) {
     throw new Error(
-      'CSV missing required fields or no ratings found. Make sure you have rated movies/shows in your list.'
+      'CSV missing required fields or no ratings found. Make sure you have rated films or series on IMDb.'
     );
   }
 

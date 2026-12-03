@@ -1,4 +1,4 @@
-import { showNameOf, rollUpShows, rankFavourites, deepCuts, busiestDay, compareYears } from './statsEngine';
+import { showNameOf, rollUpShows, rankFavourites, favouritesOf, deepCuts, busiestDay, compareYears } from './statsEngine';
 
 const t = (title, extra = {}) => ({
   id: title,
@@ -43,15 +43,28 @@ test('shows need 2+ episodes, and never pull in films or series rows', () => {
   ]);
 });
 
-test('favourites leave out episodes and break ties by your lead over IMDb', () => {
+test('favourites leave out episodes; score ties go to the newest rated', () => {
   const ranked = rankFavourites([
-    t('Crowd pleaser', { rating: 9, imdbRating: 8.9 }),
+    t('Older', { rating: 9, dateRated: '2026-02-01' }),
     ep('Show: Episode 1', 10),
-    t('Your find', { rating: 9, imdbRating: 6.5 }),
-    t('Perfect', { rating: 10, imdbRating: 9.3 }),
+    t('Newer', { rating: 9, dateRated: '2026-09-01' }),
+    t('Perfect', { rating: 10, dateRated: '2026-01-01' }),
     t('Too low', { rating: 7 }),
   ]).map((m) => m.title);
-  expect(ranked).toEqual(['Perfect', 'Your find', 'Crowd pleaser']);
+  expect(ranked).toEqual(['Perfect', 'Newer', 'Older']);
+});
+
+test('films and series are split, then shown newest rated first', () => {
+  const titles = [
+    t('Film A', { rating: 10, dateRated: '2026-01-05' }),
+    t('Film B', { rating: 8, dateRated: '2026-11-01' }),
+    t('Mini', { rating: 9, titleType: 'TV Mini Series', dateRated: '2026-03-01' }),
+    t('Series', { rating: 9, titleType: 'TV Series', dateRated: '2026-06-01' }),
+    t('Game', { rating: 10, titleType: 'Video Game' }),
+    ep('Series: E1', 10),
+  ];
+  expect(favouritesOf(titles, 'film').map((m) => m.title)).toEqual(['Film B', 'Film A']);
+  expect(favouritesOf(titles, 'series').map((m) => m.title)).toEqual(['Series', 'Mini']);
 });
 
 test('deep cuts count titles under 10,000 votes, episodes excluded', () => {

@@ -3,19 +3,64 @@ import PosterImage from './PosterImage';
 import './PosterWall.css';
 
 const POSTERS = 5;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const Poster = ({ movie, rpdbKey, tmdb }) => (
+// "2026-08-03" -> "3 Aug".
+const ratedOn = (date) => {
+  const m = /^\d{4}-(\d{2})-(\d{2})/.exec(date || '');
+  return m ? `${parseInt(m[2], 10)} ${MONTHS[parseInt(m[1], 10) - 1]}` : '';
+};
+
+const imdb = (n) => (n > 0 ? `IMDb ${n.toFixed(1)}` : '');
+
+const Poster = ({ title, rpdbKey, tmdb }) => (
   <li className="poster">
     <div className="poster-frame">
-      <PosterImage id={movie.id} title={movie.title} rpdbKey={rpdbKey} tmdbPoster={tmdb?.poster} />
+      <PosterImage id={title.id} title={title.title} rpdbKey={rpdbKey} tmdbPoster={tmdb?.poster} />
     </div>
-    <p className="poster-title">{movie.title}</p>
+    <p className="poster-title">{title.title}</p>
     <p className="poster-rating">
-      You <strong>{movie.rating}</strong>
-      {movie.imdbRating > 0 && <span>, IMDb {movie.imdbRating.toFixed(1)}</span>}
+      You <strong>{title.rating}</strong>
+      {title.imdbRating > 0 && <span>, {imdb(title.imdbRating)}</span>}
     </p>
+    {title.dateRated && <p className="poster-date">Rated {ratedOn(title.dateRated)}</p>}
   </li>
 );
+
+// One kind (films or series): five posters, then the rest as a list.
+const Group = ({ heading, titles, rpdbKey, byId }) => {
+  if (!titles.length) return null;
+  const shown = titles.slice(0, POSTERS);
+  const rest = titles.slice(POSTERS);
+  return (
+    <div className="favourites-group">
+      <h3 className="favourites-heading">{heading}</h3>
+      <ol className="poster-grid">
+        {shown.map((t) => (
+          <Poster
+            // Remount when the source set changes so the fallback step restarts.
+            key={`${t.id}-${byId[t.id]?.poster ? 't' : 'n'}`}
+            title={t}
+            rpdbKey={rpdbKey}
+            tmdb={byId[t.id]}
+          />
+        ))}
+      </ol>
+      {rest.length > 0 && (
+        <ol className="score-list" aria-label={`More ${heading.toLowerCase()}`}>
+          {rest.map((t) => (
+            <li key={t.id}>
+              <span className="score-list-title">{t.title}</span>
+              <span className="score-list-you">You {t.rating}</span>
+              <span className="score-list-imdb">{imdb(t.imdbRating)}</span>
+              <span className="score-list-date">{ratedOn(t.dateRated)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+};
 
 // Why TMDb data is missing, when the user gave a key that did not work.
 const MEDIA_NOTES = {
@@ -24,48 +69,25 @@ const MEDIA_NOTES = {
 };
 
 /**
- * Favourites from statsEngine.rankFavourites: no episodes, ties broken by how
- * far you rated a title above IMDb. No rank numbers: most of a year's
- * favourites share a score, so a 1-to-10 ranking would be invented.
+ * Favourites from statsEngine.favouritesOf: your 10 highest-scored films and
+ * 10 series (no episodes), shown newest rated first. No rank numbers: most
+ * favourites share a score.
  */
-const PosterWall = ({ movies, rpdbKey, media }) => {
-  if (!movies?.length) return null;
+const PosterWall = ({ favourites, rpdbKey, media }) => {
+  const films = favourites?.films || [];
+  const series = favourites?.series || [];
+  if (!films.length && !series.length) return null;
   const byId = media.status === 'done' ? media.byId : {};
   const note = media.status === 'done' ? MEDIA_NOTES[media.result] : null;
-  const shown = movies.slice(0, POSTERS);
-  const rest = movies.slice(POSTERS);
 
   return (
     <section className="poster-wall report-block" aria-labelledby="poster-wall-title">
       <h2 id="poster-wall-title" className="section-title">
-        {shown.length === 1 ? 'Your favourite' : 'Your favourites'}
+        Your favourites
       </h2>
-      <p className="block-intro">Your highest scores. Ties go to the titles you rated furthest above IMDb.</p>
-      <ol className="poster-grid">
-        {shown.map((movie) => (
-          <Poster
-            // Remount when the source set changes so the fallback step restarts.
-            key={`${movie.id}-${byId[movie.id]?.poster ? 't' : 'n'}`}
-            movie={movie}
-            rpdbKey={rpdbKey}
-            tmdb={byId[movie.id]}
-          />
-        ))}
-      </ol>
-      {rest.length > 0 && (
-        <>
-          <h3 className="block-title">Close behind</h3>
-          <ol className="score-list">
-            {rest.map((m) => (
-              <li key={m.id}>
-                <span className="score-list-title">{m.title}</span>
-                <span className="score-list-you">You {m.rating}</span>
-                <span className="score-list-imdb">{m.imdbRating > 0 ? `IMDb ${m.imdbRating.toFixed(1)}` : ''}</span>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
+      <p className="block-intro">Your highest scores this year, newest first.</p>
+      <Group heading="Films" titles={films} rpdbKey={rpdbKey} byId={byId} />
+      <Group heading="Series" titles={series} rpdbKey={rpdbKey} byId={byId} />
       {note && (
         <p className="poster-note" role="status">
           {note}
