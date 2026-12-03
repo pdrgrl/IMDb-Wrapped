@@ -90,13 +90,12 @@ const ShareBar = ({ year, years, onSelectYear, stats, role, rpdbKey, media }) =>
             </label>
           )}
 
-          <div className="share-bar-format" role="radiogroup" aria-label="Card size">
+          <div className="share-bar-format" role="group" aria-label="Card size">
             {Object.entries(CARD_SIZES).map(([id, size]) => (
               <button
                 key={id}
                 type="button"
-                role="radio"
-                aria-checked={format === id}
+                aria-pressed={format === id}
                 className={format === id ? 'is-on' : ''}
                 onClick={() => setFormat(id)}
                 disabled={busy}

@@ -81,7 +81,9 @@
   right: 20px;
   z-index: 3;
   font-size: 0.85rem;
-  color: rgba(244, 244, 244, 0.75);
+  color: #f4f4f4;
+  /* Sits on posters: the shadow keeps it readable on light artwork. */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.8);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }

@@ -52,7 +52,7 @@ const InsightsSection = ({ insights }) => {
 
   return (
     <section className="insights-section" aria-busy={loading}>
-      <h2 className="section-title">{isAI ? '💡 AI Insights' : '💡 Insights'}</h2>
+      <h2 className="section-title">{isAI ? 'AI Insights' : 'Insights'}</h2>
 
       <div className="insights-grid" aria-live="polite">
         {loading && (
@@ -74,7 +74,9 @@ const InsightsSection = ({ insights }) => {
 
           return (
             <div key={idx} className="insight-card">
-              <div className="insight-emoji">{emoji}</div>
+              <div className="insight-emoji" aria-hidden="true">
+                {emoji}
+              </div>
               <p className="insight-text">{renderMarkdown(text)}</p>
             </div>
           );

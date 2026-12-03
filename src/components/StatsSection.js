@@ -106,9 +106,9 @@ const StatsSection = ({ stats }) => {
       <div className="extremes-section">
         {stats.lowestRated && (
           <div className="extreme-card lowest">
-            <div className="extreme-label">📉 Lowest Rated</div>
+            <div className="extreme-label">Lowest Rated</div>
             <div className="extreme-title">
-              <span className="type-emoji">{getTitleEmoji(stats.lowestRated?.titleType)}</span>
+              <span className="type-emoji" aria-hidden="true">{getTitleEmoji(stats.lowestRated?.titleType)}</span>
               {stats.lowestRated?.title}
             </div>
             <div className="extreme-rating">{stats.lowestRated?.rating}/10</div>
@@ -123,7 +123,7 @@ const StatsSection = ({ stats }) => {
           <div className="content-types-grid">
             {stats.contentTypes.map((type, idx) => (
               <div key={idx} className="content-type-card">
-                <div className="type-emoji">{typeEmojis[type.type] || '📺'}</div>
+                <div className="type-emoji" aria-hidden="true">{typeEmojis[type.type] || '📺'}</div>
                 <div className="type-label">{type.type}</div>
                 <div className="type-count">{type.count}</div>
               </div>
@@ -141,7 +141,7 @@ const StatsSection = ({ stats }) => {
       {/* Favorite Eras (Decades) - exclude current decade */}
       {filteredDecades && filteredDecades.length > 0 && (
         <div className="decades-section">
-          <h3>📅 Favorite Decades</h3>
+          <h3>Favorite Decades</h3>
           <div className="decades-grid">
             {filteredDecades.slice(0, 5).map((decade, idx) => (
               <div key={idx} className="decade-card">
@@ -156,14 +156,14 @@ const StatsSection = ({ stats }) => {
       {/* Most Voted (Popular) Content - With type indicators */}
       {stats.mostVoted && stats.mostVoted.length > 0 && (
         <div className="popular-movies-section">
-          <h3>🔥 Most Popular Content You Watched</h3>
+          <h3>Most Popular Titles You Rated</h3>
           <div className="popular-movies-list">
             {stats.mostVoted.slice(0, 5).map((movie, idx) => (
               <div key={idx} className="movie-item popular">
                 <div className="movie-votes">{(movie.votes / 1000000).toFixed(1)}M votes</div>
                 <div className="movie-details">
                   <div className="movie-title">
-                    <span className="type-emoji">{getTitleEmoji(movie.titleType)}</span>
+                    <span className="type-emoji" aria-hidden="true">{getTitleEmoji(movie.titleType)}</span>
                     {movie.title}
                   </div>
                   <div className="movie-rating">You rated: {movie.yourRating}/10</div>
@@ -177,7 +177,7 @@ const StatsSection = ({ stats }) => {
       {/* Top Directors */}
       {stats.topDirectors.length > 0 && (
         <div className="directors-section">
-          <h3>🎬 Top Directors</h3>
+          <h3>Top Directors</h3>
           <div className="directors-list">
             {stats.topDirectors.map((director, idx) => (
               <div key={idx} className="director-item">

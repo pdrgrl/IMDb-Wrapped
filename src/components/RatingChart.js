@@ -10,12 +10,16 @@ const RatingChart = ({ distribution }) => {
 
   return (
     <div className="chart-container">
-      <h3 className="chart-title">📊 Rating Distribution</h3>
-      <div className="chart rating-chart">
+      <h3 className="chart-title" id="rating-chart-title">Rating Distribution</h3>
+      {/* Screen readers get one sentence per score; the bars are visual only. */}
+      <ul className="chart rating-chart chart-list" aria-labelledby="rating-chart-title">
         {ratings.map((item, idx) => (
-          <div key={idx} className="bar-item">
-            <div className="rating-label">{item.rating}</div>
-            <div className="bar-background vertical">
+          <li key={item.rating} className="bar-item">
+            <span className="visually-hidden">
+              Rated {item.rating}: {item.count} {item.count === 1 ? 'title' : 'titles'}
+            </span>
+            <div className="rating-label" aria-hidden="true">{item.rating}</div>
+            <div className="bar-background vertical" aria-hidden="true">
               <div
                 className="bar-fill"
                 style={{
@@ -24,10 +28,10 @@ const RatingChart = ({ distribution }) => {
                 }}
               ></div>
             </div>
-            <div className="count-label">{item.count}</div>
-          </div>
+            <div className="count-label" aria-hidden="true">{item.count}</div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 };
