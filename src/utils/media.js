@@ -1,6 +1,8 @@
 /**
  * Visual metadata for the report. Both services take user-supplied keys.
- * - RPDb: poster images with ratings, as plain image URLs (no fetch needed).
+ * - RPDb: poster images with a ratings banner, as plain image URLs (no fetch
+ *   needed). Used where ratings add meaning (the report's top row) and as the
+ *   fallback when there is no TMDb key.
  * - TMDb v3: poster and backdrop paths, found by IMDb id.
  * Only the IMDb ids of the shown titles leave the browser.
  */
@@ -9,7 +11,8 @@ export const RPDB_FREE_KEY = 't0-free-rpdb';
 export const TMDB_ATTRIBUTION = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 const TMDB_IMG = 'https://image.tmdb.org/t/p';
-const MAX_TITLES = 10;
+// Matches the Story wall cap (utils/storyBeats.js WALL_CAP).
+const MAX_TITLES = 40;
 
 export const rpdbPosterUrl = (key, imdbId) =>
   key && imdbId

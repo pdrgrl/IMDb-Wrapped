@@ -2,15 +2,23 @@ import React, { useState } from 'react';
 import { rpdbPosterUrl } from '../utils/media';
 
 /**
- * One poster with a fallback chain: RPDb (rating poster) -> TMDb poster ->
- * a title tile. Each poster tracks its own step, so one broken image never
- * hides the rest. Parents pass a `key` that changes with the sources, so the
- * step restarts when TMDb data arrives.
+ * One poster with a fallback chain, then a title tile.
+ *   prefer="rpdb" (default): RPDb rating poster -> TMDb poster. For the report.
+ *   prefer="tmdb": clean TMDb art -> RPDb. For the Story wall and share card,
+ *   where RPDb's ratings banner fights the artwork.
+ * pending: TMDb data is still loading; show an empty tile instead of flashing
+ * the fallback first.
+ * Each poster tracks its own step, so one broken image never hides the rest.
+ * Parents pass a `key` that changes with the sources, so the step restarts
+ * when TMDb data arrives.
  */
-const PosterImage = ({ id, title, rpdbKey, tmdbPoster, className = '', alt, onLoad }) => {
-  const sources = [rpdbPosterUrl(rpdbKey, id), tmdbPoster].filter(Boolean);
+const PosterImage = ({ id, title, rpdbKey, tmdbPoster, prefer = 'rpdb', pending = false, className = '', alt, onLoad }) => {
+  const rpdb = rpdbPosterUrl(rpdbKey, id);
+  const sources = (prefer === 'tmdb' ? [tmdbPoster, rpdb] : [rpdb, tmdbPoster]).filter(Boolean);
   const [step, setStep] = useState(0);
   const src = sources[step];
+
+  if (pending) return <div className={`poster-tile is-pending ${className}`} aria-hidden="true" />;
 
   if (!src) {
     return (

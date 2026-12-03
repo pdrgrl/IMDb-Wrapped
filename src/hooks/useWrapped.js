@@ -4,6 +4,7 @@ import { calculateStats } from '../utils/statsEngine';
 import { generateInsights } from '../utils/insights';
 import { fetchMedia } from '../utils/media';
 import { extractYearsFromData } from '../utils/csvParser';
+import { buildWall } from '../utils/storyBeats';
 
 /**
  * Side effects for the report machine (see src/state/wrappedMachine.js).
@@ -50,7 +51,9 @@ export function useWrapped(keys) {
       generateInsights(stats, keys.ai, titles).then(({ items, source, reason }) =>
         dispatch({ type: 'INSIGHTS_DONE', requestId, items, source, reason })
       );
-      const ids = (stats.topRatedMovies || []).map((m) => m.id);
+      // Every title the Story wall can show, plus the report's top row.
+      const split = titles.find((t) => t.title === stats.biggestDisagreement?.title);
+      const ids = buildWall(titles, [split?.id]).map((t) => t.id);
       fetchMedia(ids, keys.tmdb).then(({ status, byId }) =>
         dispatch({ type: 'MEDIA_DONE', requestId, result: status, byId })
       );

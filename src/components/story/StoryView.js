@@ -12,7 +12,7 @@ import './StoryView.css';
  */
 const FILL_ROWS = 9; // enough rows to cover the stage at any zoom
 
-const StoryView = ({ titles, stats, role, year, insights, media, rpdbKey }) => {
+const StoryView = ({ titles, stats, role, year, insights, media, rpdbKey, tmdbOn }) => {
   const beats = useMemo(
     () => buildBeats({ titles, stats, role, year, insights }),
     [titles, stats, role, year, insights]
@@ -157,6 +157,8 @@ const StoryView = ({ titles, stats, role, year, insights, media, rpdbKey }) => {
                     title={t.title}
                     rpdbKey={rpdbKey}
                     tmdbPoster={byId[t.id]?.poster}
+                    prefer="tmdb"
+                    pending={tmdbOn && media.status !== 'done'}
                     alt=""
                   />
                 </div>

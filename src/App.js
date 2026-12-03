@@ -135,6 +135,7 @@ function App() {
                   insights={state.insights}
                   media={state.media}
                   rpdbKey={keys.rpdb}
+                  tmdbOn={Boolean(keys.tmdb?.trim())}
                 />
               ) : (
                 <WrappedReport report={state} rpdbKey={keys.rpdb} />
