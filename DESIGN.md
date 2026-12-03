@@ -7,7 +7,7 @@ Surface contract for Story mode: `.impeccable/surfaces/src-components-story-stor
 
 A dark screening room. The user's own posters carry the colour; the interface stays near-black and quiet. Gold is the projector light: it marks only what matters most.
 
-- Mode: Experience for Story mode (artwork leads), Read for the Full report.
+- Mode: Experience for Story mode (artwork leads), Read for the Full report (a short details page, one left-aligned 880px column).
 - The share card is the finish line: every surface ends in Save card / Post.
 
 ## Colour
@@ -30,25 +30,32 @@ Rules:
 
 ## Type
 
-System sans (`-apple-system, Segoe UI, Roboto`). One family.
+Archivo, self-hosted from `@fontsource-variable/archivo` (no request to Google). One family, two faces (`src/fonts.css`):
 
-| Role | Size | Weight |
-|---|---|---|
-| Story headline | `clamp(1.6rem, 6vw, 2.4rem)` | 800, `-0.02em` |
-| Role headline (report) | `clamp(1.9rem, 5vw, 3rem)` | 800, `-0.02em` |
-| Wordmark h1 | 2.6rem (1.4rem on phones in the report) | 800 |
-| Section title h2 | 2.2rem (1.8rem ≤768px) | 700 |
-| Block heading h3 | 1.3rem | 700 |
-| Body | 0.95–1rem, line-height 1.5 | 400 |
-| Label | 0.85–0.9rem, sentence case | 600 |
+- `--font-text`: 'Archivo Variable' at normal width. Body, labels, UI.
+- `--font-display`: 'Archivo Expanded', the same file pinned to 125% width. Headlines and hero numbers. It is a separate family because html2canvas ignores `font-stretch`; this keeps share-card PNGs expanded. Utility class: `.display`.
 
-Numbers use `font-variant-numeric: tabular-nums`. No all-caps labels.
+| Role | Face | Size | Weight |
+|---|---|---|---|
+| Wordmark h1 | display, CAPS, `0.02em` | 2rem (1.15rem on phones in the report) | 800 |
+| Role headline | display; role name in CAPS, gold | `clamp(1.8rem, 5vw, 3rem)` | 800 |
+| Story headline | display | `clamp(1.35rem, 5.2vw, 2.1rem)` | 800 |
+| Report figures | display | `clamp(2.4rem, 6vw, 3.4rem)` | 800 |
+| Section title h2 | display | 1.5rem (1.25rem ≤768px) | 800 |
+| Block heading h3 | text, grey | 0.95rem | 600 |
+| Body | text | 0.95–1rem, line-height 1.5 | 400 |
+
+Caps only on the wordmark and the role name. Labels are sentence case. Numbers use `tabular-nums`.
+
+## No emoji
+
+No emoji anywhere in the UI or the data (roles, insights, labels, messages). The AI prompt forbids them and `parseInsights` strips any that come back.
 
 ## Shape and space
 
 - Radii: 6px (wall tiles), 10px (buttons, posters), 12px (cards, toggles), 16px (story caption), 18px (share card posters).
-- Section rhythm: 48px between report blocks; 15–20px inside grids.
-- Sections are not boxed; the cards inside them carry the grouping. Never nest a card in a card.
+- Report: open `.report-block` sections, 40px padding, split by a hairline (`rgba(255,255,255,0.08)`). No cards, no boxes.
+- Figures sit in one row (`.numbers`); pairs of charts or lists use `.report-pair` (two columns, stacking on phones); rankings use `.ranked` (gold number, name, grey count).
 - Touch targets: 38–44px tall.
 
 ## Motion
@@ -65,9 +72,10 @@ Numbers use `font-variant-numeric: tabular-nums`. No all-caps labels.
 | Story view | `components/story/StoryView.js` | Tilted poster wall; beats from `utils/storyBeats.js`; real titles in a centred block, dim repeats around them; tap/swipe/arrows/Back-Next; no timers |
 | Share bar | `components/share/ShareBar.js` | Sticky in both views: year, Story/Feed toggle (`aria-pressed`), Save card, Post (phones with file share only) |
 | Share card | `components/share/ShareCard.js` | Off-screen 1080×1920 (`share-card--story`, top 3) and 1080×1350 (`share-card--feed`, top 5); no CSS rotation (html2canvas ignores it) |
-| Poster image | `components/PosterImage.js` | RPDb → TMDb → title tile, per poster |
+| Poster image | `components/PosterImage.js` | `prefer="rpdb"` (report top row: the ratings banner adds meaning) or `prefer="tmdb"` (Story wall, share card: clean art); falls back to the other source, then a title tile. `pending` shows an empty tile while TMDb loads |
+| Patterns | `components/InsightsSection.js` | Numbered headline + one-line detail; AI or built-in, same `{headline, detail}` shape |
 | Keys panel | `components/KeysPanel.js` | Upload screen, and in the report via the Keys drawer with "Use these keys" (re-runs insights and posters) |
-| Poster row | `components/PosterWall.js` | Centred; #1 larger |
+| Poster row | `components/PosterWall.js` | Left-aligned; #1 larger |
 | Charts | `GenreChart.js`, `RatingChart.js` | Labelled lists; bars `aria-hidden`; one spoken sentence per bar |
 
 ## Naming
