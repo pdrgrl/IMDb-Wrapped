@@ -112,6 +112,30 @@
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.reset-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f4f4f4;
+  font-size: 0.9rem;
+}
+
+.reset-btn.is-danger {
+  color: #ff8a8a;
+  border-color: rgba(255, 138, 138, 0.5);
+}
+
+.report-keys {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
 .reset-btn:hover {
   color: #fff;
   border-color: rgba(255, 215, 0, 0.6);

@@ -12,10 +12,13 @@ import './App.css';
 
 function App() {
   const { keys, update, forget } = useKeys();
-  const { state, load, selectYear, reset } = useWrapped(keys);
+  const { state, load, selectYear, rerun, reset } = useWrapped(keys);
   const ready = state.status === 'ready';
   // Story opens first; the Full report is one tap away. A UI preference, not report state.
   const [view, setView] = useState('story');
+  // Toolbar states: keys drawer open or closed; "New CSV" asks once before discarding.
+  const [keysOpen, setKeysOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const titles = useMemo(
     () => (ready ? state.data.filter((m) => m.ratedYear === state.year) : []),
@@ -69,10 +72,58 @@ function App() {
                     </button>
                   ))}
                 </div>
-                <button type="button" className="reset-btn" onClick={reset}>
-                  New CSV
-                </button>
+                <div className="toolbar-actions">
+                  {confirmReset ? (
+                    <div className="reset-confirm" role="group" aria-label="Discard this report?">
+                      <span>Discard this report?</span>
+                      <button
+                        type="button"
+                        className="reset-btn is-danger"
+                        onClick={() => {
+                          setConfirmReset(false);
+                          setKeysOpen(false);
+                          reset();
+                        }}
+                      >
+                        Discard
+                      </button>
+                      <button type="button" className="reset-btn" onClick={() => setConfirmReset(false)} autoFocus>
+                        Keep
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="reset-btn"
+                        aria-expanded={keysOpen}
+                        aria-controls="report-keys"
+                        onClick={() => setKeysOpen((o) => !o)}
+                      >
+                        Keys
+                      </button>
+                      <button type="button" className="reset-btn" onClick={() => setConfirmReset(true)}>
+                        New CSV
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
+
+              {keysOpen && (
+                <div id="report-keys" className="report-keys">
+                  <KeysPanel
+                    keys={keys}
+                    onChange={update}
+                    onForget={forget}
+                    defaultOpen
+                    onApply={() => {
+                      setKeysOpen(false);
+                      rerun();
+                    }}
+                  />
+                </div>
+              )}
 
               {view === 'story' ? (
                 <StoryView

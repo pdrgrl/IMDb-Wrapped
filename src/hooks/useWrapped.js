@@ -97,6 +97,11 @@ export function useWrapped(keys) {
     [state, startAsync]
   );
 
+  // Re-run insights and posters for the current year, e.g. after new keys.
+  const rerun = useCallback(() => {
+    if (state.status === 'ready') selectYear(state.year);
+  }, [state, selectYear]);
+
   const reset = useCallback(() => {
     clearRatings();
     dispatch({ type: 'RESET' });
@@ -109,5 +114,5 @@ export function useWrapped(keys) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { state, load, selectYear, reset };
+  return { state, load, selectYear, rerun, reset };
 }

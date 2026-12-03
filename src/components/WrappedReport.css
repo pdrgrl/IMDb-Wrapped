@@ -39,21 +39,16 @@
 
 
 /* Character Role Container */
+/* The role is the hero of the report: big type, no box. */
 .character-role-container {
-  margin-top: 30px;
-  padding-top: 30px;
-  border-top: 1px solid rgba(255, 215, 0, 0.2);
+  margin-top: 16px;
 }
 
 .character-role {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 20px;
-  justify-content: center;
-  background: linear-gradient(135deg, rgba(66, 165, 245, 0.1) 0%, rgba(102, 102, 255, 0.1) 100%);
-  border: 1px solid rgba(66, 165, 245, 0.3);
-  border-radius: 12px;
-  padding: 20px;
+  gap: 12px;
   animation: fadeIn 0.8s ease-out 0.3s both;
 }
 
@@ -87,15 +82,22 @@
 }
 
 .role-content {
-  text-align: left;
+  text-align: center;
 }
 
 .role-name {
-  font-size: 1.5rem;
-  color: #4ea5f5;
-  margin: 0 0 8px 0;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  color: #f4f4f4;
+  margin: 0 0 12px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.role-name em {
+  font-style: normal;
+  color: #ffd700;
 }
 
 .role-reason {
@@ -103,7 +105,9 @@
   color: #a8a8a8;
   font-size: 0.85rem;
   line-height: 1.5;
-  max-width: 400px;
+  max-width: 52ch;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .role-description {
@@ -111,7 +115,9 @@
   font-size: 0.95rem;
   margin: 0;
   line-height: 1.5;
-  max-width: 400px;
+  max-width: 52ch;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 @media (max-width: 768px) {
@@ -125,24 +131,8 @@
     letter-spacing: 1px;
   }
 
-
-
-  .character-role {
-    flex-direction: column;
-    gap: 15px;
-    padding: 15px;
-  }
-
   .role-emoji {
     font-size: 2.5rem;
-  }
-
-  .role-content {
-    text-align: center;
-  }
-
-  .role-name {
-    font-size: 1.3rem;
   }
 
   .role-description {

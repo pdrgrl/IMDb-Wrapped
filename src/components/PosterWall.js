@@ -19,7 +19,7 @@ const Poster = ({ movie, rank, rpdbKey, tmdb }) => (
 
 // Why TMDb data is missing, when the user gave a key that did not work.
 const MEDIA_NOTES = {
-  'invalid-key': 'TMDb rejected your key, so there is no backdrop. Check it under "Your API keys".',
+  'invalid-key': 'TMDb rejected your key, so there is no backdrop. Check it under "Keys" at the top.',
   error: 'TMDb did not answer, so there is no backdrop. Posters still come from RPDb.',
 };
 

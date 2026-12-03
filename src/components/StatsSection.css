@@ -412,6 +412,10 @@
     gap: 15px;
   }
 
+  .stats-grid > :first-child:nth-last-child(odd) {
+    grid-column: span 2;
+  }
+
   .comparison-cards {
     grid-template-columns: 1fr;
   }

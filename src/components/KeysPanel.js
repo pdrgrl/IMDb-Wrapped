@@ -6,15 +6,17 @@ import './KeysPanel.css';
 /**
  * Bring-your-own-key settings. Every key is optional:
  * no AI key -> built-in insights, no TMDb key -> no backdrop.
+ * In the report (onApply set) it opens expanded and offers "Use these keys",
+ * which re-runs insights and posters without losing the report.
  */
-const KeysPanel = ({ keys, onChange, onForget }) => {
+const KeysPanel = ({ keys, onChange, onForget, onApply, defaultOpen = false }) => {
   const provider = AI_PROVIDERS[keys.ai.provider];
   const configured = [keys.ai.provider && keys.ai.key && provider?.label, keys.tmdb && 'TMDb', keys.rpdb && 'RPDb']
     .filter(Boolean)
     .join(' · ');
 
   return (
-    <details className="keys-panel">
+    <details className="keys-panel" open={defaultOpen || undefined}>
       <summary>
         <span className="keys-summary-title">Your API keys</span>
         <span className="keys-summary-state">{configured || 'Optional'}</span>
@@ -128,6 +130,11 @@ const KeysPanel = ({ keys, onChange, onForget }) => {
         <button type="button" className="keys-forget" onClick={onForget}>
           Clear keys
         </button>
+        {onApply && (
+          <button type="button" className="keys-apply" onClick={onApply}>
+            Use these keys
+          </button>
+        )}
       </div>
     </details>
   );

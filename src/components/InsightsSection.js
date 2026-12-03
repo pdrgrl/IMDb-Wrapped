@@ -37,8 +37,8 @@ const renderItalics = (text) => {
 
 // Why the built-in insights are showing, by fallback reason.
 const FALLBACK_NOTES = {
-  'no-key': 'Add an AI key under "Your API keys" for personal AI insights. These come from your stats.',
-  'invalid-key': 'Your AI provider rejected the key. Check it under "Your API keys". These come from your stats.',
+  'no-key': 'Add an AI key under "Keys" at the top for personal AI insights. These come from your stats.',
+  'invalid-key': 'Your AI provider rejected the key. Check it under "Keys" at the top. These come from your stats.',
   'rate-limited': 'Your AI provider hit its rate limit. Try again in a minute. These come from your stats.',
   empty: 'The AI answer could not be read. These come from your stats.',
   error: 'AI insights are unavailable right now. These come from your stats.',
