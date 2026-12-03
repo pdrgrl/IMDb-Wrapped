@@ -62,6 +62,7 @@ const StatsSection = ({ stats }) => {
         <StatCard
           label="Your Average Rating"
           value={`${stats.averageRating}/10`}
+          subtitle={`A ${SCORER[stats.ratingTendency] || 'mid-range scorer'}`}
           icon="⭐"
         />
         {stats.hasRuntimeData && (
@@ -83,11 +84,10 @@ const StatsSection = ({ stats }) => {
       {stats.avgImdbRating && (
         <div className="comparison-section">
           <h3>Your Taste vs IMDb</h3>
+          <p className="comparison-intro">
+            {COMPARISON[stats.imdbComparison].sentence(Math.abs(stats.ratingDifference))}
+          </p>
           <div className="comparison-cards">
-            <div className="comparison-card your-rating">
-              <div className="comparison-label">Your Average</div>
-              <div className="comparison-value">{stats.averageRating}/10</div>
-            </div>
             <div className="comparison-card imdb-rating">
               <div className="comparison-label">IMDb Average</div>
               <div className="comparison-value">{stats.avgImdbRating}/10</div>
@@ -102,16 +102,8 @@ const StatsSection = ({ stats }) => {
         </div>
       )}
 
-      {/* Highest and Lowest Rated */}
+      {/* Lowest rated (the highest is #1 on the poster wall) */}
       <div className="extremes-section">
-        <div className="extreme-card highest">
-          <div className="extreme-label">🏆 Highest Rated</div>
-          <div className="extreme-title">
-            <span className="type-emoji">{getTitleEmoji(stats.highestRated?.titleType)}</span>
-            {stats.highestRated?.title}
-          </div>
-          <div className="extreme-rating">{stats.highestRated?.rating}/10</div>
-        </div>
         {stats.lowestRated && (
           <div className="extreme-card lowest">
             <div className="extreme-label">📉 Lowest Rated</div>
@@ -161,30 +153,6 @@ const StatsSection = ({ stats }) => {
         </div>
       )}
 
-      {/* Top Rated Content - With type indicators */}
-      {stats.topRatedMovies && stats.topRatedMovies.length > 0 && (
-        <div className="top-movies-section">
-          <h3>🌟 Highest Rated Content (8+)</h3>
-          <div className="top-movies-list">
-            {stats.topRatedMovies.slice(0, 5).map((movie, idx) => (
-              <div key={idx} className="movie-item top-rated">
-                <div className="movie-rank">#{idx + 1}</div>
-                <div className="movie-details">
-                  <div className="movie-title">
-                    <span className="type-emoji">{getTitleEmoji(movie.titleType)}</span>
-                    {movie.title}
-                  </div>
-                  <div className="movie-ratings">
-                    <span className="your-rating">You: {movie.rating}/10</span>
-                    <span className="imdb-rating">IMDb: {movie.imdbRating}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Most Voted (Popular) Content - With type indicators */}
       {stats.mostVoted && stats.mostVoted.length > 0 && (
         <div className="popular-movies-section">
@@ -221,16 +189,6 @@ const StatsSection = ({ stats }) => {
           </div>
         </div>
       )}
-
-      {/* Rating Distribution Summary */}
-      <div className="rating-summary">
-        <h3>📊 Your Rating Tendency</h3>
-        <p className="rating-intro">
-          With an average of <strong>{stats.averageRating}/10</strong>, you are a{' '}
-          <strong>{SCORER[stats.ratingTendency] || 'mid-range scorer'}</strong>.{' '}
-          {COMPARISON[stats.imdbComparison].sentence(Math.abs(stats.ratingDifference))}
-        </p>
-      </div>
     </section>
   );
 };

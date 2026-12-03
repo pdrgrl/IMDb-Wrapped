@@ -28,7 +28,7 @@
     var(--backdrop) center / cover no-repeat;
 }
 
-.year {
+.report-year {
   font-size: 3rem;
   color: #ffd700;
   margin-bottom: 10px;
@@ -36,18 +36,7 @@
   letter-spacing: 3px;
 }
 
-.title {
-  font-size: 2.8rem;
-  color: #ffffff;
-  margin-bottom: 10px;
-  font-weight: 800;
-}
 
-.subtitle {
-  color: #b8b8b8;
-  font-size: 1.1rem;
-  margin-bottom: 30px;
-}
 
 /* Character Role Container */
 .character-role-container {
@@ -131,18 +120,12 @@
     margin-bottom: 30px;
   }
 
-  .year {
+  .report-year {
     font-size: 2rem;
     letter-spacing: 1px;
   }
 
-  .title {
-    font-size: 1.8rem;
-  }
 
-  .subtitle {
-    font-size: 0.95rem;
-  }
 
   .character-role {
     flex-direction: column;

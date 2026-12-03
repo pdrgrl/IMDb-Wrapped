@@ -34,9 +34,7 @@ const WrappedReport = ({ report, rpdbKey }) => {
         className={`wrapped-header${backdrop ? ' has-backdrop' : ''}`}
         style={backdrop ? { '--backdrop': `url("${backdrop}")` } : undefined}
       >
-        <h2 className="year">{year}</h2>
-        <h1 className="title">Your IMDb Wrapped</h1>
-        <p className="subtitle">Your movie and TV journey in numbers</p>
+        <h2 className="report-year">Your {year}</h2>
 
         {/* Character Role Display */}
         {characterRole && (

@@ -14,7 +14,6 @@ function App() {
   const { keys, update, forget } = useKeys();
   const { state, load, selectYear, reset } = useWrapped(keys);
   const ready = state.status === 'ready';
-  const year = ready ? state.year : null;
   // Story opens first; the Full report is one tap away. A UI preference, not report state.
   const [view, setView] = useState('story');
 
@@ -35,8 +34,8 @@ function App() {
     <div className={`app${ready ? ' has-share-bar' : ''}`}>
       <div className="app-container">
         <header className="app-header">
-          <h1>🎬 IMDb Wrapped{year ? ` ${year}` : ''}</h1>
-          <p>Discover your movie-watching journey</p>
+          <h1>IMDb Wrapped</h1>
+          {!ready && <p>Your year of IMDb ratings, as a story you can share.</p>}
         </header>
 
         <main className="app-content">
