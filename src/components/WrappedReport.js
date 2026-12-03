@@ -40,9 +40,6 @@ const WrappedReport = ({ report, rpdbKey }) => {
         {characterRole && (
           <div className="character-role-container">
             <div className="character-role">
-              <span className="role-emoji" aria-hidden="true">
-                {characterRole.emoji}
-              </span>
               <div className="role-content">
                 <h3 className="role-name">
                   You're <em>{characterRole.role.replace(/^The /, 'the ')}</em>

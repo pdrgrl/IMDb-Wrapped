@@ -33,6 +33,7 @@
 }
 
 .poster-rank {
+  font-family: var(--font-display);
   position: absolute;
   top: -14px;
   left: -10px;

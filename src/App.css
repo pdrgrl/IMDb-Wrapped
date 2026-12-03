@@ -17,11 +17,13 @@
 }
 
 .app-header h1 {
-  font-size: 2.6rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: #ffd700;
   margin-bottom: 10px;
-  font-weight: 800;
-  letter-spacing: -1px;
 }
 
 .app-header p {
@@ -179,9 +181,6 @@
     padding: 15px;
   }
 
-  .app-header h1 {
-    font-size: 2.5rem;
-  }
 
   .app-header p {
     font-size: 1rem;
@@ -205,9 +204,8 @@
   }
 
   .app.has-share-bar .app-header h1 {
-    font-size: 1.4rem;
+    font-size: 1.15rem;
     margin-bottom: 0;
-    letter-spacing: -0.02em;
   }
 
   .app.has-share-bar .app-header p {

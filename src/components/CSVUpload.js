@@ -30,8 +30,7 @@ const CSVUpload = ({ onDataLoaded }) => {
     <div className="csv-upload">
       <div className="upload-container">
         <label className="upload-label" aria-busy={reading}>
-          <div className="upload-icon">📁</div>
-          <div className="upload-text">
+                    <div className="upload-text">
             <p className="upload-title">
               {reading ? `Reading ${upload.fileName}…` : 'Upload your IMDb CSV'}
             </p>
@@ -51,7 +50,7 @@ const CSVUpload = ({ onDataLoaded }) => {
 
       {upload.status === 'error' && (
         <div className="error-message" role="alert">
-          <strong>❌ Error:</strong> {upload.message}
+          <strong>Error:</strong> {upload.message}
         </div>
       )}
     </div>

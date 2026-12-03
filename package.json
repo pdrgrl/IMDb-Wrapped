@@ -4,15 +4,16 @@
   "description": "IMDb Wrapped - Spotify Wrapped-style analytics for your IMDb ratings",
   "private": true,
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "papaparse": "^5.4.1",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "ajv": "^8.12.0",
+    "ajv-keywords": "^5.1.0",
     "chart.js": "^4.4.0",
-    "react-chartjs-2": "^5.2.0",
     "html2canvas": "^1.4.1",
     "jspdf": "^2.5.1",
-    "ajv": "^8.12.0",
-    "ajv-keywords": "^5.1.0"
+    "papaparse": "^5.4.1",
+    "react": "^18.2.0",
+    "react-chartjs-2": "^5.2.0",
+    "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "react-scripts": "5.0.1"
@@ -24,10 +25,20 @@
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
-    "extends": ["react-app"]
+    "extends": [
+      "react-app"
+    ]
   },
   "browserslist": {
-    "production": [">0.2%", "not dead", "not op_mini all"],
-    "development": ["last 1 chrome version", "last 1 firefox version", "last 1 safari version"]
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
   }
 }

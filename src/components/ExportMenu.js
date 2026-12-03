@@ -53,7 +53,7 @@ const ExportMenu = ({ year, ready = true, pending = [] }) => {
   };
 
   const exportLabel = (format, idle) =>
-    exp.status === 'exporting' && exp.format === format ? '⏳ Exporting...' : idle;
+    exp.status === 'exporting' && exp.format === format ? 'Exporting…' : idle;
 
   return (
     <section className="export-menu" data-html2canvas-ignore="true">
@@ -88,10 +88,10 @@ const ExportMenu = ({ year, ready = true, pending = [] }) => {
           </p>
         )}
         {exp.status === 'done' && (
-          <div className="status-message success">✓ Exported as {EXPORTERS[exp.format].label}!</div>
+          <div className="status-message success">Saved as {EXPORTERS[exp.format].label}.</div>
         )}
         {exp.status === 'failed' && (
-          <div className="status-message error">✗ Export failed. {exp.message}</div>
+          <div className="status-message error">Export failed. {exp.message}</div>
         )}
       </div>
     </section>

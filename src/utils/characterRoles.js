@@ -7,18 +7,14 @@ export const generateCharacterRole = (stats) => {
   if (!stats) return null;
 
   const characteristics = [];
-  const ratings = [];
 
   // Analyze rating tendency
   if (stats.ratingTendency === 'Generous') {
     characteristics.push('generous');
-    ratings.push('💫');
   } else if (stats.ratingTendency === 'Critical') {
     characteristics.push('critical');
-    ratings.push('🎯');
   } else {
     characteristics.push('balanced');
-    ratings.push('⚖️');
   }
 
   // Analyze if harsh or generous compared to IMDb
@@ -67,7 +63,6 @@ export const generateCharacterRole = (stats) => {
     role: role.title,
     character: role.character,
     description: role.description,
-    emoji: role.emoji,
     reason: explainRole(stats),
   };
 };
@@ -75,49 +70,41 @@ export const generateCharacterRole = (stats) => {
 const getCharacterRole = (characteristics) => {
   const roles = {
     'The Film Connoisseur': {
-      emoji: '🍷',
       character: 'Film Connoisseur',
       description: 'A discerning taste with an appreciation for cinema as art. You know what you like and why.',
       triggers: ['discerning', 'film-scholar', 'critical'],
     },
     'The Popcorn Enthusiast': {
-      emoji: '🍿',
       character: 'Popcorn Enthusiast',
       description: 'You love a good time at the movies. Action, thrills, and pure entertainment are your jam.',
       triggers: ['adrenaline-junkie', 'intense', 'enthusiast'],
     },
     'The Emotional Voyager': {
-      emoji: '💭',
       character: 'Emotional Voyager',
       description: 'You connect deeply with stories. Drama, relationships, and human nature fascinate you.',
       triggers: ['empathetic', 'generous', 'appreciative'],
     },
     'The Midnight Creeper': {
-      emoji: '🌙',
       character: 'Midnight Creeper',
       description: 'Horror and suspense are your bread and butter. You thrive on edge-of-your-seat moments.',
       triggers: ['adrenaline-junkie', 'detective', 'critical'],
     },
     'The Laugh Seeker': {
-      emoji: '😄',
       character: 'Laugh Seeker',
       description: 'Life\'s too short for boring movies. You seek joy, humor, and good vibes.',
       triggers: ['optimistic', 'appreciative', 'balanced'],
     },
     'The Storyteller': {
-      emoji: '📖',
       character: 'Storyteller',
       description: 'You appreciate narrative depth and complex characters. Every film is a journey.',
       triggers: ['auteur-follower', 'empathetic', 'balanced'],
     },
     'The Discovery Hunter': {
-      emoji: '🔍',
       character: 'Discovery Hunter',
       description: 'You explore cinema across genres and eras. The thrill is in finding hidden gems.',
       triggers: ['imaginative', 'film-scholar', 'appreciative'],
     },
     'The Algorithm Breaker': {
-      emoji: '⚡',
       character: 'Algorithm Breaker',
       description: 'You don\'t follow trends—you set them. Your taste is uniquely yours.',
       triggers: ['discerning', 'cinephile', 'auteur-follower'],
@@ -140,7 +127,6 @@ const getCharacterRole = (characteristics) => {
   if (!bestRole) {
     bestRole = {
       title: 'The Cinephile',
-      emoji: '🎬',
       character: 'Cinephile',
       description: 'You appreciate good cinema in all its forms. Your watch history tells the story.',
     };

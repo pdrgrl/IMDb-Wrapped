@@ -62,10 +62,6 @@
   }
 }
 
-.role-emoji {
-  font-size: 3rem;
-  line-height: 1;
-}
 
 
 .role-content {
@@ -114,9 +110,6 @@
   }
 
 
-  .role-emoji {
-    font-size: 2.5rem;
-  }
 
   .role-description {
     font-size: 0.9rem;
