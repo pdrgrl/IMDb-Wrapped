@@ -7,7 +7,7 @@ Read `PRODUCT.md` for users, purpose and constraints. Read `DESIGN.md` before yo
 ## Commands
 - `npm start` — dev server on http://localhost:3000
 - `npm test -- --watchAll=false` — run the Jest tests once
-- `npm run build` — production build. CI runs it with `CI=true` on push to `main`, so lint warnings fail the build.
+- `npm run build` — production build. On push to `main`, `.github/workflows/pages.yml` runs `npm ci`, the tests and the build with `CI=true` (lint warnings fail it), then deploys to GitHub Pages (https://pdrgrl.github.io/IMDb-Wrapped/). Keep `package-lock.json` committed and `"homepage": "."` in package.json (relative asset paths for the Pages subpath).
 
 ## Constraints
 - No server. Everything runs in the browser. The CSV never leaves it.

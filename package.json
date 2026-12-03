@@ -1,5 +1,6 @@
 {
   "name": "imdb-wrapped",
+  "homepage": ".",
   "version": "1.0.0",
   "description": "IMDb Wrapped - Spotify Wrapped-style analytics for your IMDb ratings",
   "private": true,
