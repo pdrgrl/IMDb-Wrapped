@@ -19,11 +19,11 @@ const Poster = ({ title, rpdbKey, tmdb }) => (
       <PosterImage id={title.id} title={title.title} rpdbKey={rpdbKey} tmdbPoster={tmdb?.poster} />
     </div>
     <p className="poster-title">{title.title}</p>
+    {/* IMDb's score is on the RPDb poster itself; only yours goes here. */}
     <p className="poster-rating">
       You <strong>{title.rating}</strong>
-      {title.imdbRating > 0 && <span>, {imdb(title.imdbRating)}</span>}
+      {title.dateRated && <span className="poster-date">, rated {ratedOn(title.dateRated)}</span>}
     </p>
-    {title.dateRated && <p className="poster-date">Rated {ratedOn(title.dateRated)}</p>}
   </li>
 );
 

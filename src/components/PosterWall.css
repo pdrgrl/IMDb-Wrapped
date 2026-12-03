@@ -75,13 +75,6 @@
   color: #ffd700;
 }
 
-.poster-date {
-  margin: 0;
-  color: #a8a8a8;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .favourites-group + .favourites-group {
   margin-top: 40px;
 }
