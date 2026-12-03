@@ -34,8 +34,6 @@ export const buildWall = (titles, mustInclude = []) => {
   return picked.sort((a, b) => hash(a.id) - hash(b.id));
 };
 
-const plain = (markdown) => (markdown || '').replace(/\*\*?([^*]+)\*\*?/g, '$1');
-
 export const buildBeats = ({ titles, stats, role, year, insights }) => {
   const n = titles.length;
   const top = stats.topRatedMovies?.[0] || stats.highestRated || null;
@@ -112,9 +110,9 @@ export const buildBeats = ({ titles, stats, role, year, insights }) => {
   if (aiInsight) {
     beats.push({
       id: 'insight',
-      label: 'One more thing',
-      headline: ['', '', ''],
-      body: plain(typeof aiInsight === 'string' ? aiInsight : aiInsight.text),
+      label: 'A pattern the AI found',
+      headline: ['', aiInsight.headline, ''],
+      body: aiInsight.detail,
       spot: [],
       focus: null,
     });

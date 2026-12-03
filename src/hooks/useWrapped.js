@@ -46,8 +46,8 @@ export function useWrapped(keys) {
   const [state, dispatch] = useReducer(wrappedReducer, initialState);
 
   const startAsync = useCallback(
-    (stats, requestId) => {
-      generateInsights(stats, keys.ai).then(({ items, source, reason }) =>
+    (stats, requestId, titles) => {
+      generateInsights(stats, keys.ai, titles).then(({ items, source, reason }) =>
         dispatch({ type: 'INSIGHTS_DONE', requestId, items, source, reason })
       );
       const ids = (stats.topRatedMovies || []).map((m) => m.id);
@@ -70,11 +70,12 @@ export function useWrapped(keys) {
           });
           return;
         }
-        const stats = calculateStats(data.filter((m) => m.ratedYear === year));
+        const titles = data.filter((m) => m.ratedYear === year);
+        const stats = calculateStats(titles);
         const requestId = newRequestId();
         dispatch({ type: 'LOAD', data, years, year, stats, requestId });
         saveRatings(data);
-        startAsync(stats, requestId);
+        startAsync(stats, requestId, titles);
       } catch (err) {
         dispatch({ type: 'LOAD_FAILED', message: err.message });
       }
@@ -86,10 +87,11 @@ export function useWrapped(keys) {
     (year) => {
       if (state.status !== 'ready') return;
       try {
-        const stats = calculateStats(state.data.filter((m) => m.ratedYear === year));
+        const titles = state.data.filter((m) => m.ratedYear === year);
+        const stats = calculateStats(titles);
         const requestId = newRequestId();
         dispatch({ type: 'SELECT_YEAR', year, stats, requestId });
-        startAsync(stats, requestId);
+        startAsync(stats, requestId, titles);
       } catch (err) {
         dispatch({ type: 'LOAD_FAILED', message: err.message });
       }

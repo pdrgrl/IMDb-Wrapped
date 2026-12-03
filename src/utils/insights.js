@@ -28,13 +28,13 @@ const parseRetryAfter = (errorMessage) => {
  * reason: 'no-key' | 'invalid-key' | 'rate-limited' | 'empty' | 'error'.
  * Never throws: every failure path resolves to fallback insights.
  */
-export const generateInsights = async (stats, ai, retryCount = 0) => {
+export const generateInsights = async (stats, ai, titles = [], retryCount = 0) => {
   const adapter = ai?.provider && AI_PROVIDERS[ai.provider];
   if (!adapter || !ai.key) return fallback(stats, 'no-key');
   if (Date.now() < (quotaExceededUntil[ai.provider] || 0)) return fallback(stats, 'rate-limited');
 
   const model = ai.model?.trim() || adapter.defaultModel;
-  const { url, init } = adapter.request(createPrompt(stats), ai.key.trim(), model);
+  const { url, init } = adapter.request(createPrompt(stats, titles), ai.key.trim(), model);
 
   try {
     await waitForRateLimit(ai.provider);
@@ -55,7 +55,7 @@ export const generateInsights = async (stats, ai, retryCount = 0) => {
       }
       if (response.status >= 500 && retryCount < 2) {
         await new Promise((resolve) => setTimeout(resolve, 2000));
-        return generateInsights(stats, ai, retryCount + 1);
+        return generateInsights(stats, ai, titles, retryCount + 1);
       }
       throw new Error(errorMessage);
     }
@@ -71,89 +71,80 @@ export const generateInsights = async (stats, ai, retryCount = 0) => {
 
 const fallback = (stats, reason) => ({ items: getFallbackInsights(stats), source: 'fallback', reason });
 
-const createPrompt = (stats) => {
-  const {
-    totalMovies,
-    averageRating,
-    avgImdbRating,
-    ratingDifference,
-    harsherThanAverage,
-    topGenres,
-    topDirectors,
-    mostVoted,
-    topRatedMovies,
-    decadeStats,
-    contentTypes,
-  } = stats;
+// Rows sent to the model. Capped so the prompt stays small on huge exports.
+const MAX_ROWS = 150;
 
-  const genreList = topGenres?.slice(0, 3).map(g => `${g.name} (${g.count})`).join(', ') || 'Various';
-  const directorList = topDirectors?.slice(0, 3).map(d => `${d.name} (${d.count})`).join(', ') || 'Various';
-  const mostVotedList = mostVoted?.slice(0, 3).map(m => `${m.title}`).join(', ') || 'Unknown';
-  const decadeList = decadeStats?.slice(0, 3).map(d => `${d.decade}s (${d.count})`).join(', ') || 'Various';
-  const typeList = contentTypes?.map(t => `${t.type} (${t.count})`).join(', ') || 'Movies';
-  const topRatedList = topRatedMovies?.slice(0, 3).map(m => m.title).join(', ') || 'Various';
+const fmt = (n) => (Number.isFinite(n) && n > 0 ? String(n) : '-');
 
-  const comparisonText = harsherThanAverage
-    ? `${Math.abs(ratingDifference)} points HARSHER than IMDb average`
-    : `${Math.abs(ratingDifference)} points MORE GENEROUS than IMDb average`;
-
-  return `You are a witty movie critic. Write exactly 5 detailed insights about this person's movie and TV taste. IMPORTANT: Each insight MUST be 3-4 complete sentences. Make them witty, specific, reference actual titles, and use **bold** for emphasis and *italics* for nuance. The report already shows these numbers, so find patterns and connections instead of restating counts. Say "titles" when the mix includes TV. Do not call the person harsh or generous unless the gap below is 0.3 points or more.
-
-Format: Start each insight with a number followed by a period (1. 2. 3. etc) then write the FULL insight.
-
-DATA:
-📊 Titles rated: ${totalMovies}
-⭐ Your avg: ${averageRating}/10 | IMDb avg: ${avgImdbRating}/10 (${comparisonText})
-🎬 Top genres: ${genreList}
-🎥 Top directors: ${directorList}
-⭐ Most voted: ${mostVotedList}
-🏆 Highest rated: ${topRatedList}
-📅 Eras: ${decadeList}
-📺 Mix: ${typeList}
-
-Now write 5 insights with 3-4 sentences each. Be specific and entertaining:`;
+const titleTable = (titles) => {
+  const rows = [...titles]
+    .sort((a, b) => (a.dateRated || '').localeCompare(b.dateRated || ''))
+    .slice(0, MAX_ROWS)
+    .map((t) => {
+      const month = (t.dateRated || '').slice(5, 7) || '-';
+      const diff = t.rating > 0 && t.imdbRating > 0 ? (t.rating - t.imdbRating).toFixed(1).replace(/^(?!-)/, '+') : '-';
+      const genres = (t.genres || []).slice(0, 3).join('/') || '-';
+      const director = (t.directors || [])[0] || '-';
+      return `${month} | ${t.title} | ${t.releaseYear || '-'} | ${t.titleType || 'Movie'} | ${genres} | ${director} | ${fmt(t.rating)} | ${fmt(t.imdbRating)} | ${diff}`;
+    });
+  const note = titles.length > MAX_ROWS ? ` (first ${MAX_ROWS} of ${titles.length} by date)` : '';
+  return { rows: rows.join('\n'), note };
 };
 
-const parseInsights = (content) => {
-  // Remove extra whitespace and normalize
-  let normalized = content.trim();
-  
-  // Split by numbered patterns (1. 2. 3. etc) but keep the numbers
-  const parts = normalized.split(/(?=\d+\.\s)/);
-  
-  const insights = [];
-  
-  for (const part of parts) {
-    // Match number at start
-    const match = part.match(/^(\d+\.\s*)(.+)$/s);
-    if (match && match[2]) {
-      const text = match[2].trim();
-      // Only add if there's substantial content (at least 50 characters)
-      if (text.length > 50) {
-        insights.push({
-          text,
-          emoji: pickEmoji(text)
-        });
-      }
-    }
+// The prompt follows the app's rules for agent text: short, literal sentences.
+export const createPrompt = (stats, titles = []) => {
+  const { rows, note } = titleTable(titles);
+  const year = titles[0]?.ratedYear || '';
+  const mix = (stats.contentTypes || []).map((t) => `${t.type} ${t.count}`).join(', ') || 'Movie';
+  const imdb = stats.avgImdbRating ? `, IMDb ${stats.avgImdbRating}` : '';
+
+  return `You analyse one person's IMDb ratings from ${year}. Find the 3 most surprising patterns in the data below.
+
+Rules:
+- Use only the data below. Do not invent titles, people, plots or facts.
+- Every insight names at least one title from the data and gives the numbers that prove it.
+- Look for: big disagreements with IMDb (the "diff" column), changes across the months, clusters by decade, genre or director, and what separates the person's 10s from their lowest scores.
+- Do not restate totals: number of titles, average score, top genre or hours watched.
+- No praise, no jokes, no clichés. Do not use: cinephile, eclectic, journey, true fan, great taste, hidden gem.
+- Say "titles", not "movies", when the list includes TV.
+- Headline: at most 10 words. Detail: one sentence, at most 25 words.
+- Plain text only. No markdown, no emoji.
+
+Return only JSON in this exact shape, with 3 items:
+{"insights":[{"headline":"...","detail":"..."}]}
+
+DATA
+Titles rated: ${stats.totalMovies} (${mix}). Average: you ${stats.averageRating}${imdb}.
+Columns: month | title | release year | type | genres | director | your score | IMDb score | diff (you minus IMDb)${note}
+${rows}`;
+};
+
+const clean = (text) =>
+  String(text || '')
+    .replace(/[*_`#]/g, '')
+    .replace(/\p{Extended_Pictographic}\uFE0F?/gu, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,!?;:])/g, '$1')
+    .trim();
+
+// Reads {"insights":[{headline, detail}]} from the model's text. Models
+// sometimes wrap JSON in a code fence or add a sentence around it.
+export const parseInsights = (content) => {
+  const text = String(content || '');
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return [];
+  try {
+    const data = JSON.parse(text.slice(start, end + 1));
+    const list = Array.isArray(data) ? data : data.insights;
+    if (!Array.isArray(list)) return [];
+    return list
+      .map((item) => ({ headline: clean(item?.headline), detail: clean(item?.detail) }))
+      .filter((item) => item.headline && item.detail)
+      .slice(0, 3);
+  } catch {
+    return [];
   }
-  
-  return insights.slice(0, 5);
-};
-
-const pickEmoji = (text) => {
-  const lower = text.toLowerCase();
-  if (lower.includes('harsh') || lower.includes('critic') || lower.includes('picky')) return '🎯';
-  if (lower.includes('genre') || lower.includes('fan')) return '🎬';
-  if (lower.includes('director') || lower.includes('auteur')) return '🎥';
-  if (lower.includes('time') || lower.includes('hour') || lower.includes('binge')) return '⏱️';
-  if (lower.includes('rate') || lower.includes('rating') || lower.includes('score')) return '⭐';
-  if (lower.includes('taste') || lower.includes('prefer') || lower.includes('love')) return '👅';
-  if (lower.includes('joy') || lower.includes('enjoy') || lower.includes('generous')) return '😊';
-  if (lower.includes('pattern') || lower.includes('trend') || lower.includes('habit')) return '📊';
-  if (lower.includes('era') || lower.includes('decade') || lower.includes('classic')) return '📅';
-  if (lower.includes('popular') || lower.includes('vote') || lower.includes('consensus')) return '🏆';
-  return '🎭';
 };
 
 // Built-in insights. Each one states a fact that appears nowhere else in
@@ -168,22 +159,19 @@ const getFallbackInsights = (stats) => {
 
   if (d && Math.abs(d.gap) >= 1) {
     insights.push({
-      text:
-        d.gap < 0
-          ? `Your biggest split with IMDb: **${d.title}**. You gave it **${d.rating}**, the crowd gives it **${d.imdbRating}**.`
-          : `Your biggest split with IMDb: **${d.title}**. You gave it **${d.rating}**, the crowd only **${d.imdbRating}**.`,
-      emoji: '🎯',
+      headline: `Your biggest split with IMDb: ${d.title}`,
+      detail: `You gave it ${d.rating}. The IMDb crowd gives it ${d.imdbRating}.`,
     });
   }
 
   const tens = stats.perfectTens || [];
   if (tens.length > 0) {
     insights.push({
-      text:
+      headline: tens.length === 1 ? 'One perfect 10 this year' : `${tens.length} perfect 10s this year`,
+      detail:
         tens.length === 1
-          ? `One perfect 10 this year: **${tens[0]}**.`
-          : `**${tens.length}** perfect 10s this year: ${listTitles(tens.slice(0, 4).map((t) => `*${t}*`))}${tens.length > 4 ? ' and more' : ''}.`,
-      emoji: '⭐',
+          ? `${tens[0]}.`
+          : `${listTitles(tens.slice(0, 4))}${tens.length > 4 ? ' and more' : ''}.`,
     });
   }
 
@@ -191,21 +179,21 @@ const getFallbackInsights = (stats) => {
   if (pair && pair[1] >= 2) {
     const [director, genre] = pair[0].split('|');
     insights.push({
-      text: `Your most repeated pairing: **${director}** and **${genre}**, **${pair[1]}** titles.`,
-      emoji: '🎥',
+      headline: `Your most repeated pairing: ${director} and ${genre}`,
+      detail: `${pair[1]} of your titles this year.`,
     });
   }
 
   if (stats.oldestTitle) {
     insights.push({
-      text: `Your oldest pick came out in **${stats.oldestTitle.releaseYear}**: *${stats.oldestTitle.title}*.`,
-      emoji: '📅',
+      headline: `Your oldest pick is from ${stats.oldestTitle.releaseYear}`,
+      detail: `${stats.oldestTitle.title}.`,
     });
   }
 
   if (insights.length === 0) {
-    insights.push({ text: `You rated **${stats.totalMovies}** titles this year.`, emoji: '🎬' });
+    insights.push({ headline: `You rated ${stats.totalMovies} titles this year`, detail: 'Rate more to see patterns.' });
   }
 
-  return insights.slice(0, 5);
+  return insights.slice(0, 3);
 };

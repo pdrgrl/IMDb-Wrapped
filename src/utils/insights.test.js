@@ -1,5 +1,5 @@
 import { calculateStats } from './statsEngine';
-import { generateInsights } from './insights';
+import { generateInsights, parseInsights, createPrompt } from './insights';
 import { generateCharacterRole } from './characterRoles';
 
 const row = (title, rating, imdbRating, releaseYear, extra = {}) => ({
@@ -35,11 +35,30 @@ test('fallback insights state new facts, with no padding or "null"', async () =>
   const { items, source, reason } = await generateInsights(calculateStats(highScorer), null);
   expect(source).toBe('fallback');
   expect(reason).toBe('no-key');
-  const text = items.map((i) => i.text).join(' ');
-  expect(text).toContain('Your biggest split with IMDb: **C**');
-  expect(text).toContain('One perfect 10 this year: **A**');
-  expect(text).toContain('Your oldest pick came out in **1972**');
-  expect(text).not.toMatch(/null|tough critic|films/);
+  expect(items).toEqual([
+    { headline: 'Your biggest split with IMDb: C', detail: 'You gave it 7. The IMDb crowd gives it 8.7.' },
+    { headline: 'One perfect 10 this year', detail: 'A.' },
+    { headline: 'Your most repeated pairing: A. Director and Drama', detail: '4 of your titles this year.' },
+  ]);
+  expect(JSON.stringify(items)).not.toMatch(/null|tough critic|films|\*/);
+});
+
+test('AI answers parse from JSON, with fences and stray markdown removed', () => {
+  const answer = [
+    'Sure!',
+    '```json',
+    '{"insights":[{"headline":"**Late** bloomer","detail":"You rated *C* lowest 🎬."},{"headline":"","detail":"x"}]}',
+    '```',
+  ].join('\n');
+  expect(parseInsights(answer)).toEqual([{ headline: 'Late bloomer', detail: 'You rated C lowest.' }]);
+  expect(parseInsights('1. not json')).toEqual([]);
+});
+
+test('the prompt carries one row per title and the rules', () => {
+  const prompt = createPrompt(calculateStats(highScorer), highScorer.map((t) => ({ ...t, dateRated: '2026-03-01' })));
+  expect(prompt).toContain('03 | C | 1999 | Movie | Drama | A. Director | 7 | 8.7 | -1.7');
+  expect(prompt).toContain('"insights"');
+  expect(prompt).toMatch(/No markdown, no emoji/);
 });
 
 test('the role explains itself', () => {

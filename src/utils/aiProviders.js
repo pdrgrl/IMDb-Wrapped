@@ -4,7 +4,7 @@
  *
  * Adapter contract:
  *   request(prompt, key, model) -> { url, init }   fetch arguments
- *   readText(json)              -> string           the model's answer
+ *   readText(json)              -> string           the model's answer (JSON text)
  */
 
 export const AI_PROVIDERS = {
@@ -21,8 +21,9 @@ export const AI_PROVIDERS = {
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 2000,
+            temperature: 0.5,
+            maxOutputTokens: 1000,
+            responseMimeType: 'application/json',
             // 2.5 Flash models accept a zero thinking budget; it saves quota.
             ...(model.startsWith('gemini-2.5-flash') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
           },
@@ -49,7 +50,7 @@ export const AI_PROVIDERS = {
         },
         body: JSON.stringify({
           model,
-          max_tokens: 2000,
+          max_tokens: 1000,
           messages: [{ role: 'user', content: prompt }],
         }),
       },
@@ -71,6 +72,7 @@ export const AI_PROVIDERS = {
         body: JSON.stringify({
           model,
           max_completion_tokens: 6000,
+          response_format: { type: 'json_object' },
           messages: [{ role: 'user', content: prompt }],
         }),
       },
@@ -90,8 +92,9 @@ export const AI_PROVIDERS = {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
         body: JSON.stringify({
           model,
-          temperature: 0.7,
-          max_tokens: 2000,
+          temperature: 0.5,
+          max_tokens: 1000,
+          response_format: { type: 'json_object' },
           messages: [{ role: 'user', content: prompt }],
         }),
       },

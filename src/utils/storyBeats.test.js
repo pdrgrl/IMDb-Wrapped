@@ -39,9 +39,10 @@ test('beats with missing data are skipped', () => {
 });
 
 test('an AI insight adds a beat; a fallback does not', () => {
-  const ai = { status: 'done', source: 'ai', items: ['**Big** pattern here.'] };
-  const withAi = make(titles, ai);
-  expect(withAi.find((b) => b.id === 'insight').body).toBe('Big pattern here.');
+  const ai = { status: 'done', source: 'ai', items: [{ headline: 'Big pattern', detail: 'Here is why.' }] };
+  const beat = make(titles, ai).find((b) => b.id === 'insight');
+  expect(beat.headline[1]).toBe('Big pattern');
+  expect(beat.body).toBe('Here is why.');
   expect(make(titles, { ...ai, source: 'fallback' }).some((b) => b.id === 'insight')).toBe(false);
 });
 
