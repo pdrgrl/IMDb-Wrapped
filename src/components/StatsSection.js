@@ -17,26 +17,6 @@ const SCORER = {
   Critical: 'A tough scorer',
 };
 
-// IMDb's title types in British English: [one, many].
-const TYPE_WORDS = {
-  Movie: ['film', 'films'],
-  'TV Movie': ['TV film', 'TV films'],
-  'TV Series': ['series', 'series'],
-  'TV Mini Series': ['mini-series', 'mini-series'],
-  'TV Episode': ['episode', 'episodes'],
-  'TV Special': ['TV special', 'TV specials'],
-  'TV Short': ['short', 'shorts'],
-  Short: ['short', 'shorts'],
-  Video: ['video', 'videos'],
-  'Video Game': ['video game', 'video games'],
-};
-
-// "Movie" -> "6 films", "TV Series" -> "1 series".
-const typeCount = ({ type, count }) => {
-  const [one, many] = TYPE_WORDS[type] || [type.toLowerCase(), `${type.toLowerCase()}s`];
-  return `${count} ${count === 1 ? one : many}`;
-};
-
 const plural = (n, word) => `${n.toLocaleString('en-GB')} ${n === 1 ? word : `${word}s`}`;
 
 // Median years between release and your rating.
@@ -53,7 +33,7 @@ const StatsSection = ({ stats }) => {
     {
       label: 'Titles rated',
       value: stats.totalMovies,
-      note: (stats.contentTypes || []).map(typeCount).join(', '),
+      note: stats.typeMix,
     },
     {
       label: 'Your average',

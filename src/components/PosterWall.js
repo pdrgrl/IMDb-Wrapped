@@ -69,14 +69,12 @@ const MEDIA_NOTES = {
 };
 
 /**
- * Favourites from statsEngine.favouritesOf: your 10 highest-scored films and
- * 10 series (no episodes), shown newest rated first. No rank numbers: most
- * favourites share a score.
+ * Favourites from statsEngine.favouriteGroups: one row per type group with
+ * 5+ ratings this year (films, series, episodes...), newest rated first.
+ * No rank numbers: most favourites share a score.
  */
-const PosterWall = ({ favourites, rpdbKey, media }) => {
-  const films = favourites?.films || [];
-  const series = favourites?.series || [];
-  if (!films.length && !series.length) return null;
+const PosterWall = ({ groups, rpdbKey, media }) => {
+  if (!groups?.length) return null;
   const byId = media.status === 'done' ? media.byId : {};
   const note = media.status === 'done' ? MEDIA_NOTES[media.result] : null;
 
@@ -86,8 +84,9 @@ const PosterWall = ({ favourites, rpdbKey, media }) => {
         Your favourites
       </h2>
       <p className="block-intro">Your highest scores this year, newest first.</p>
-      <Group heading="Films" titles={films} rpdbKey={rpdbKey} byId={byId} />
-      <Group heading="Series" titles={series} rpdbKey={rpdbKey} byId={byId} />
+      {groups.map((g) => (
+        <Group key={g.key} heading={g.label} titles={g.titles} rpdbKey={rpdbKey} byId={byId} />
+      ))}
       {note && (
         <p className="poster-note" role="status">
           {note}

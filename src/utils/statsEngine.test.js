@@ -1,4 +1,5 @@
-import { showNameOf, rollUpShows, rankFavourites, favouritesOf, deepCuts, busiestDay, compareYears } from './statsEngine';
+import { showNameOf, rollUpShows, rankFavourites, favouriteGroups, deepCuts, busiestDay, compareYears } from './statsEngine';
+import { typeMix } from './titleTypes';
 
 const t = (title, extra = {}) => ({
   id: title,
@@ -54,17 +55,23 @@ test('favourites leave out episodes; score ties go to the newest rated', () => {
   expect(ranked).toEqual(['Perfect', 'Newer', 'Older']);
 });
 
-test('films and series are split, then shown newest rated first', () => {
-  const titles = [
-    t('Film A', { rating: 10, dateRated: '2026-01-05' }),
-    t('Film B', { rating: 8, dateRated: '2026-11-01' }),
-    t('Mini', { rating: 9, titleType: 'TV Mini Series', dateRated: '2026-03-01' }),
-    t('Series', { rating: 9, titleType: 'TV Series', dateRated: '2026-06-01' }),
-    t('Game', { rating: 10, titleType: 'Video Game' }),
-    ep('Series: E1', 10),
-  ];
-  expect(favouritesOf(titles, 'film').map((m) => m.title)).toEqual(['Film B', 'Film A']);
-  expect(favouritesOf(titles, 'series').map((m) => m.title)).toEqual(['Series', 'Mini']);
+test('one favourites row per type group with 5+ ratings, newest rated first', () => {
+  const films = ['A', 'B', 'C', 'D'].map((x, i) => t(`Film ${x}`, { rating: 8 + (i % 3), dateRated: `2026-0${i + 1}-01` }));
+  const tvFilm = t('TV Film', { titleType: 'TV Movie', rating: 6 });
+  const series = [t('Series', { titleType: 'TV Series', rating: 9 }), t('Mini', { titleType: 'TV Mini Series', rating: 10 })];
+  const eps = [1, 2, 3, 4, 5].map((n) => ep(`Show: E${n}`, 9, { dateRated: `2026-05-0${n}` }));
+  const groups = favouriteGroups([...films, tvFilm, ...series, ...eps]);
+  expect(groups.map((g) => [g.key, g.count])).toEqual([
+    ['films', 5],
+    ['episodes', 5],
+  ]);
+  expect(groups[0].titles.map((m) => m.title)).toEqual(['Film D', 'Film C', 'Film B', 'Film A']);
+  expect(groups[1].titles[0].title).toBe('Show: E5');
+});
+
+test('type mix reads in British English', () => {
+  expect(typeMix([t('A'), t('B'), t('S', { titleType: 'TV Mini Series' }), ep('X: 1')])).toBe('2 films, 1 series and 1 episode');
+  expect(typeMix([t('A')])).toBe('1 film');
 });
 
 test('deep cuts count titles under 10,000 votes, episodes excluded', () => {

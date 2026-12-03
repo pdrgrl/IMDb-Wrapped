@@ -1,3 +1,5 @@
+import { groupOf } from './titleTypes';
+
 /**
  * Story mode beats (src/components/story/StoryView.js).
  *
@@ -41,6 +43,14 @@ export const buildWall = (titles, mustInclude = []) => {
 export const buildBeats = ({ titles, stats, role, year, insights }) => {
   const n = titles.length;
   const top = stats.topRatedMovies?.[0] || stats.highestRated || null;
+  const topKind = top ? groupOf(top.titleType) : null;
+  // Best of the other main group (series when #1 is a film, and back).
+  const other = top
+    ? (stats.topRatedMovies || []).find((m) => {
+        const k = groupOf(m.titleType).key;
+        return k !== topKind.key && (k === 'films' || k === 'series');
+      })
+    : null;
   const genre = stats.topGenres?.[0] || null;
   const tens = titles.filter((t) => t.rating === 10);
   const split = stats.biggestDisagreement;
@@ -55,9 +65,14 @@ export const buildBeats = ({ titles, stats, role, year, insights }) => {
     id: 'open',
     label: `Your ${year} on IMDb`,
     headline: ['', `${n} ${n === 1 ? 'title' : 'titles'}`, ' rated.'],
-    body: stats.hasRuntimeData
-      ? `About ${stats.totalHoursWatched} hours of watching. Here is how your year looked.`
-      : 'Here is how your year looked.',
+    body: [
+      // The mix only when there is more than one kind.
+      stats.typeMix?.includes(' and ') ? `${stats.typeMix}.` : '',
+      stats.hasRuntimeData ? `About ${stats.totalHoursWatched} hours of watching.` : '',
+      'Here is how your year looked.',
+    ]
+      .filter(Boolean)
+      .join(' '),
     spot: [],
     focus: null,
   });
@@ -66,13 +81,27 @@ export const buildBeats = ({ titles, stats, role, year, insights }) => {
     const topId = top.id || titles.find((t) => t.title === top.title)?.id;
     beats.push({
       id: 'top',
-      label: 'Your number one',
+      label: `Your number one ${topKind.one}`,
       headline: ['', top.title, ''],
       body: top.imdbRating
         ? `You gave it ${top.rating}. The IMDb crowd gives it ${top.imdbRating}.`
         : `You gave it ${top.rating}.`,
       spot: [topId],
       focus: topId,
+    });
+  }
+
+  if (other) {
+    const otherKind = groupOf(other.titleType);
+    beats.push({
+      id: 'other',
+      label: `Your number one ${otherKind.one}`,
+      headline: ['', other.title, ''],
+      body: other.imdbRating
+        ? `You gave it ${other.rating}. The IMDb crowd gives it ${other.imdbRating}.`
+        : `You gave it ${other.rating}.`,
+      spot: [other.id],
+      focus: other.id,
     });
   }
 

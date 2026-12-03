@@ -47,7 +47,7 @@ const WrappedReport = ({ report, rpdbKey }) => {
         )}
       </div>
 
-      <PosterWall favourites={stats.favourites} rpdbKey={rpdbKey} media={media} />
+      <PosterWall groups={stats.favouriteGroups} rpdbKey={rpdbKey} media={media} />
       <StatsSection stats={stats} />
       <InsightsSection insights={insights} />
       <ExportMenu year={year} ready={isReportComplete(report)} pending={pending} />

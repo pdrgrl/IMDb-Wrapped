@@ -20,7 +20,7 @@ const make = (list, insights = { status: 'loading' }) => {
 
 test('a full year gets every beat, opening first and share last', () => {
   const ids = make(titles).map((b) => b.id);
-  expect(ids).toEqual(['open', 'top', 'genre', 'tens', 'split', 'role', 'share']);
+  expect(ids).toEqual(['open', 'top', 'genre', 'tens', 'split', 'role', 'share']); // films only: no series beat
 });
 
 test('the split beat spotlights the title with the biggest gap', () => {
@@ -90,4 +90,16 @@ describe('show and year beats', () => {
     const capped = buildWall([...Array(45)].map((_, i) => ({ id: `e${i}`, rating: 10, titleType: 'TV Episode' })).concat(titles));
     expect(capped.map((t) => t.id)).toContain('m');
   });
+});
+
+test('the number one names its kind, and the other kind gets a beat', () => {
+  const titles = [
+    { id: 'f', title: 'Film', rating: 10, titleType: 'Movie', genres: [] },
+    { id: 's', title: 'Series', rating: 9, titleType: 'TV Series', genres: [] },
+  ];
+  const stats = calculateStats(titles);
+  const beats = buildBeats({ titles, stats, role: null, year: 2026 });
+  expect(beats.find((b) => b.id === 'top').label).toBe('Your number one film');
+  expect(beats.find((b) => b.id === 'other')).toMatchObject({ label: 'Your number one series', focus: 's' });
+  expect(beats[0].body).toMatch(/^1 film and 1 series\./);
 });

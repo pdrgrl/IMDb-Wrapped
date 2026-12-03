@@ -1,3 +1,5 @@
+import { TYPE_GROUPS, groupOf, typeMix } from './titleTypes';
+
 /**
  * Statistics Engine for IMDb data
  * Calculates comprehensive wrapped statistics with advanced analytics
@@ -61,15 +63,24 @@ export const kindOf = (m) => {
   return SERIES_TYPES.has(m.titleType) ? 'series' : 'film';
 };
 
+// A group of title types gets its own favourites row from this many ratings.
+export const MIN_GROUP = 5;
+
 /**
- * Up to 10 favourites of one kind: your highest scores, then shown newest
- * rated first.
+ * Favourites per type group (films, series, episodes, shorts...): only groups
+ * with MIN_GROUP+ ratings this year. In each, up to 10 titles scored 8+,
+ * picked by score (ties to the newest rated) and shown newest rated first.
  */
-export const favouritesOf = (titles, kind) =>
-  rankFavourites(titles)
-    .filter((m) => kindOf(m) === kind)
-    .slice(0, 10)
-    .sort((a, b) => (b.dateRated || '').localeCompare(a.dateRated || ''));
+export const favouriteGroups = (titles) =>
+  TYPE_GROUPS.map((g) => {
+    const inGroup = titles.filter((m) => groupOf(m.titleType) === g);
+    const picked = inGroup
+      .filter((m) => m.rating >= 8)
+      .sort((a, b) => b.rating - a.rating || (b.dateRated || '').localeCompare(a.dateRated || ''))
+      .slice(0, 10)
+      .sort((a, b) => (b.dateRated || '').localeCompare(a.dateRated || ''));
+    return { key: g.key, label: g.label, count: inGroup.length, titles: picked };
+  }).filter((g) => g.count >= MIN_GROUP && g.titles.length > 0);
 
 const favouriteCard = (m) => ({
   id: m.id,
@@ -320,7 +331,8 @@ export const calculateStats = (data, context = {}) => {
     year: context.year ?? null,
     totalMovies,
     topShows: rollUpShows(data, context.all || data),
-    favourites: { films: favouritesOf(data, 'film').map(favouriteCard), series: favouritesOf(data, 'series').map(favouriteCard) },
+    typeMix: typeMix(data),
+    favouriteGroups: favouriteGroups(data).map((g) => ({ ...g, titles: g.titles.map(favouriteCard) })),
     deepCuts: deepCuts(data),
     busiestDay: busiestDay(data),
     thenAndNow: compareYears(context.all, context.year),
@@ -381,7 +393,8 @@ const getMostCommonRating = (data) => {
 const getDefaultStats = () => ({
   totalMovies: 0,
   topShows: [],
-  favourites: { films: [], series: [] },
+  favouriteGroups: [],
+  typeMix: '',
   deepCuts: null,
   busiestDay: null,
   thenAndNow: null,
