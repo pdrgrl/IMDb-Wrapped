@@ -6,7 +6,8 @@ Generate **Spotify Wrapped-style** analytics reports for your IMDb ratings! Uplo
 
 ✅ **Upload & Parse** - Import your IMDb ratings CSV  
 ✅ **7 Core Stats** - Movies/series split, avg rating, top genres, rating distribution, peak month, top-rated title, hours watched  
-✅ **AI Insights** - Gemini API generates personalized narrative and hot takes about your taste  
+✅ **AI Insights** - Bring your own key: Gemini, Claude, OpenAI or Mistral  
+✅ **Posters & Backdrops** - RPDb rating posters and TMDb backdrops (your own keys)  
 ✅ **Beautiful UI** - Spotify Wrapped-inspired dark theme with smooth animations  
 ✅ **3 Export Formats** - Shareable web page, PDF download, PNG image cards  
 ✅ **Yearly** - Upload new CSV each year (2025, 2026, etc.) for updated reports  
@@ -20,13 +21,13 @@ cd IMDb-Wrapped
 npm install
 ```
 
-### 2. Set Up Gemini API Key
+### 2. Keys (optional, in the app)
+No `.env` file is needed. Every key is bring-your-own and is entered in the app under **Your API keys**:
+- **AI insights:** Gemini (free tier), Claude, OpenAI or Mistral (free tier). Without a key the app shows built-in insights.
+- **TMDb:** a free v3 API key or v4 read access token, for backdrops and fallback posters.
+- **RPDb:** starts with the public free key `t0-free-rpdb`.
 
-1. Get your **free** Gemini API key: https://aistudio.google.com/app/apikey
-2. Create `.env.local` file in project root:
-   ```
-   REACT_APP_GEMINI_API_KEY=your_key_here
-   ```
+Keys stay in the browser (session storage, or local storage if you tick "Remember on this device"). They go only to the service they belong to.
 
 ### 3. Run Locally
 ```bash
@@ -38,8 +39,7 @@ App opens at `http://localhost:3000`
 
 1. Push to GitHub (already done!)
 2. Go to [Vercel](https://vercel.com) → Import project
-3. Add environment variable: `REACT_APP_GEMINI_API_KEY`
-4. Deploy! 🚀
+3. Deploy! 🚀 (no environment variables needed)
 
 ## 📮 How to Export Your IMDb Ratings
 
@@ -78,8 +78,12 @@ Frontend (React 18)
 ├── Charts (Chart.js)
 └── Exports (html2canvas + jsPDF)
 
-AI Layer
-└── Gemini API (via GitHub Secrets)
+AI Layer (bring your own key, called from the browser)
+└── Gemini · Claude · OpenAI · Mistral
+
+Media (bring your own key)
+├── RPDb (rating posters)
+└── TMDb v3 (backdrops, fallback posters)
 
 Deployment
 └── Vercel (Auto-deploys from GitHub)
@@ -89,7 +93,9 @@ Deployment
 
 ✅ **Your data never leaves your computer**  
 ✅ CSV is parsed entirely client-side  
-✅ Only aggregated stats sent to Gemini API  
+✅ Only aggregated stats go to your chosen AI provider  
+✅ Only the IMDb IDs of your top titles go to TMDb and RPDb  
+✅ API keys stay in your browser  
 ✅ No user tracking or storage  
 
 ## 📝 Tech Stack
@@ -97,7 +103,8 @@ Deployment
 - **React 18** - Frontend framework
 - **PapaParse** - Robust CSV parsing
 - **Chart.js** - Data visualization
-- **Gemini API** - AI insights
+- **Gemini / Claude / OpenAI / Mistral** - AI insights (bring your own key)
+- **TMDb & RPDb** - Posters and backdrops
 - **html2canvas** - Screenshot export
 - **jsPDF** - PDF generation
 - **Vercel** - Deployment
@@ -138,11 +145,8 @@ npm audit
 
 ### Runtime Issues
 
-**"GEMINI_API_KEY not configured"**  
-→ Create `.env.local` file with your API key (see Quick Start #2)
-
-**"Quota exceeded" - Gemini API errors**  
-→ You hit the free tier limit (60 requests/min). App automatically uses fallback insights. Wait ~1 minute to retry.
+**Built-in insights instead of AI insights**  
+→ The note under the insights says why: no key, a rejected key, or a rate limit. Fix the key under **Your API keys**, or wait ~1 minute after a rate limit.
 
 **"Something has shimmed the React DevTools" warning**  
 → Harmless warning, doesn't affect functionality. Fixed in latest version.

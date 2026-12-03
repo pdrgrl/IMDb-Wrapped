@@ -1,12 +1,23 @@
 import React from 'react';
 import CSVUpload from './components/CSVUpload';
+import KeysPanel from './components/KeysPanel';
 import WrappedReport from './components/WrappedReport';
+import { useKeys } from './hooks/useKeys';
 import { useWrapped } from './hooks/useWrapped';
+import { TMDB_ATTRIBUTION } from './utils/media';
 import './App.css';
 
 function App() {
-  const { state, load, selectYear, reset } = useWrapped();
+  const { keys, update, forget } = useKeys();
+  const { state, load, selectYear, reset } = useWrapped(keys);
   const year = state.status === 'ready' ? state.year : null;
+
+  const uploadScreen = (
+    <>
+      <CSVUpload onDataLoaded={load} />
+      <KeysPanel keys={keys} onChange={update} onForget={forget} />
+    </>
+  );
 
   return (
     <div className="app">
@@ -17,14 +28,14 @@ function App() {
         </header>
 
         <main className="app-content">
-          {state.status === 'idle' && <CSVUpload onDataLoaded={load} />}
+          {state.status === 'idle' && uploadScreen}
 
           {state.status === 'error' && (
             <>
               <div className="error-alert" role="alert">
                 <strong>We couldn't build your Wrapped.</strong> {state.message}
               </div>
-              <CSVUpload onDataLoaded={load} />
+              {uploadScreen}
             </>
           )}
 
@@ -51,10 +62,21 @@ function App() {
                   Upload a different CSV
                 </button>
               </div>
-              <WrappedReport stats={state.stats} insights={state.insights} selectedYear={state.year} />
+              <WrappedReport report={state} rpdbKey={keys.rpdb} />
             </>
           )}
         </main>
+
+        <footer className="app-footer">
+          <p>{TMDB_ATTRIBUTION}</p>
+          <p>
+            Posters by{' '}
+            <a href="https://ratingposterdb.com/" target="_blank" rel="noreferrer">
+              RPDb
+            </a>
+            . Ratings data from your own IMDb export.
+          </p>
+        </footer>
       </div>
     </div>
   );

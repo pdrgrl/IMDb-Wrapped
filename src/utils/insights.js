@@ -1,128 +1,75 @@
 /**
- * Gemini API Integration for AI-powered insights
- * Includes rate limiting, retry logic, and graceful fallback on quota exceeded
- * Disables thinking to reduce token usage and quota consumption
+ * AI insights with bring-your-own-key providers (see aiProviders.js).
+ * Includes a per-provider rate limit, a quota breaker, retry on server
+ * errors, and a built-in fallback that needs no key.
  */
+import { AI_PROVIDERS } from './aiProviders';
 
-const API_KEY = process.env.REACT_APP_GEMINI_API_KEY;
-const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const MIN_REQUEST_INTERVAL = 1000; // 1 second between requests per provider
+const lastRequestTime = {};
+const quotaExceededUntil = {};
 
-// Rate limiting state
-let lastRequestTime = 0;
-let quotaExceededUntil = 0;
-const MIN_REQUEST_INTERVAL = 1000; // 1 second between requests
-
-const isQuotaExceeded = () => {
-  return Date.now() < quotaExceededUntil;
-};
-
-const waitForRateLimit = async () => {
-  const timeSinceLastRequest = Date.now() - lastRequestTime;
-  if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
-    await new Promise(resolve =>
-      setTimeout(resolve, MIN_REQUEST_INTERVAL - timeSinceLastRequest)
-    );
+const waitForRateLimit = async (provider) => {
+  const elapsed = Date.now() - (lastRequestTime[provider] || 0);
+  if (elapsed < MIN_REQUEST_INTERVAL) {
+    await new Promise((resolve) => setTimeout(resolve, MIN_REQUEST_INTERVAL - elapsed));
   }
+  lastRequestTime[provider] = Date.now();
 };
 
 const parseRetryAfter = (errorMessage) => {
   const match = errorMessage.match(/retry in ([0-9.]+)s/i);
-  if (match) {
-    return parseInt(match[1]) * 1000 + 1000; // Add 1s buffer
-  }
-  return 60000; // Default 1 minute
+  return match ? parseInt(match[1], 10) * 1000 + 1000 : 60000;
 };
 
 /**
- * Returns { items, source }. `source` is 'ai' when Gemini answered with
- * usable insights, else 'fallback' (built-in insights from the stats).
+ * ai: { provider, key, model? } or null.
+ * Returns { items, source: 'ai' | 'fallback', reason? }.
+ * reason: 'no-key' | 'invalid-key' | 'rate-limited' | 'empty' | 'error'.
  * Never throws: every failure path resolves to fallback insights.
  */
-export const generateInsights = async (stats, retryCount = 0) => {
-  // Check if quota is still exceeded
-  if (isQuotaExceeded()) {
-    console.warn('Gemini API quota exceeded. Using fallback insights.');
-    return fallback(stats);
-  }
+export const generateInsights = async (stats, ai, retryCount = 0) => {
+  const adapter = ai?.provider && AI_PROVIDERS[ai.provider];
+  if (!adapter || !ai.key) return fallback(stats, 'no-key');
+  if (Date.now() < (quotaExceededUntil[ai.provider] || 0)) return fallback(stats, 'rate-limited');
 
-  if (!API_KEY) {
-    console.warn('Gemini API key not configured. Using fallback insights.');
-    return fallback(stats);
-  }
-
-  const prompt = createPrompt(stats);
+  const model = ai.model?.trim() || adapter.defaultModel;
+  const { url, init } = adapter.request(createPrompt(stats), ai.key.trim(), model);
 
   try {
-    // Wait for rate limit
-    await waitForRateLimit();
-    lastRequestTime = Date.now();
-
-    const response = await fetch(`${API_URL}?key=${API_KEY}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: prompt,
-              },
-            ],
-          },
-        ],
-        // Disable thinking to reduce token usage and quota consumption
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 2000,
-          thinkingConfig: {
-            thinkingBudget: 0, // Disables thinking
-          },
-        },
-      }),
-    });
+    await waitForRateLimit(ai.provider);
+    const response = await fetch(url, init);
 
     if (!response.ok) {
-      const error = await response.json();
-      const errorMessage = error.error?.message || `HTTP ${response.status}`;
+      const body = await response.json().catch(() => ({}));
+      const errorMessage = body.error?.message || body.message || `HTTP ${response.status}`;
 
-      // Handle quota exceeded
-      if (response.status === 429 || errorMessage.includes('quota')) {
-        const waitTime = parseRetryAfter(errorMessage);
-        quotaExceededUntil = Date.now() + waitTime;
-        console.warn(
-          `Gemini API quota exceeded. Fallback mode for ${(waitTime / 1000).toFixed(1)}s`
-        );
-        return fallback(stats);
+      if (response.status === 401 || response.status === 403) {
+        console.warn(`${adapter.label} rejected the API key: ${errorMessage}`);
+        return fallback(stats, 'invalid-key');
       }
-
-      // Retry on other errors (max 2 retries)
-      if (retryCount < 2) {
-        console.warn(`API error, retrying... (${retryCount + 1}/2)`);
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        return generateInsights(stats, retryCount + 1);
+      if (response.status === 429 || /quota/i.test(errorMessage)) {
+        quotaExceededUntil[ai.provider] = Date.now() + parseRetryAfter(errorMessage);
+        console.warn(`${adapter.label} rate limit reached: ${errorMessage}`);
+        return fallback(stats, 'rate-limited');
       }
-
+      if (response.status >= 500 && retryCount < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        return generateInsights(stats, ai, retryCount + 1);
+      }
       throw new Error(errorMessage);
     }
 
-    const data = await response.json();
-    const content = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-
-    const parsed = parseInsights(content);
-    if (parsed.length === 0) {
-      console.warn('Gemini response had no usable insights. Using fallback insights.');
-      return fallback(stats);
-    }
+    const parsed = parseInsights(adapter.readText(await response.json()));
+    if (parsed.length === 0) return fallback(stats, 'empty');
     return { items: parsed, source: 'ai' };
   } catch (error) {
-    console.warn('Gemini API error, using fallback insights:', error.message);
-    return fallback(stats);
+    console.warn(`${adapter.label} insights failed: ${error.message}`);
+    return fallback(stats, 'error');
   }
 };
 
-const fallback = (stats) => ({ items: getFallbackInsights(stats), source: 'fallback' });
+const fallback = (stats, reason) => ({ items: getFallbackInsights(stats), source: 'fallback', reason });
 
 const createPrompt = (stats) => {
   const {

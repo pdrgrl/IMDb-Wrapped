@@ -35,7 +35,16 @@ const renderItalics = (text) => {
   });
 };
 
-// insights: { status: 'loading' } | { status: 'done', items, source: 'ai' | 'fallback' }
+// Why the built-in insights are showing, by fallback reason.
+const FALLBACK_NOTES = {
+  'no-key': 'Add an AI key under "Your API keys" for personal AI insights. These come from your stats.',
+  'invalid-key': 'Your AI provider rejected the key. Check it under "Your API keys". These come from your stats.',
+  'rate-limited': 'Your AI provider hit its rate limit. Try again in a minute. These come from your stats.',
+  empty: 'The AI answer could not be read. These come from your stats.',
+  error: 'AI insights are unavailable right now. These come from your stats.',
+};
+
+// insights: { status: 'loading' } | { status: 'done', items, source: 'ai' | 'fallback', reason? }
 const InsightsSection = ({ insights }) => {
   const loading = insights?.status !== 'done';
   const items = loading ? [] : insights.items;
@@ -73,7 +82,7 @@ const InsightsSection = ({ insights }) => {
       </div>
 
       {!loading && !isAI && items.length > 0 && (
-        <p className="insights-note">AI insights are unavailable right now. These come from your stats.</p>
+        <p className="insights-note">{FALLBACK_NOTES[insights.reason] || FALLBACK_NOTES.error}</p>
       )}
     </section>
   );

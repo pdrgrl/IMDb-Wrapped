@@ -1,26 +1,31 @@
 import { useCallback, useReducer } from 'react';
 import { wrappedReducer, initialState, newRequestId } from '../state/wrappedMachine';
 import { calculateStats } from '../utils/statsEngine';
-import { generateInsights } from '../utils/geminiAPI';
+import { generateInsights } from '../utils/insights';
+import { fetchMedia } from '../utils/media';
 import { extractYearsFromData } from '../utils/csvParser';
 
 /**
  * Side effects for the report machine (see src/state/wrappedMachine.js).
- * Stats are synchronous, so the report renders at once. Insights arrive
- * later and fill in their own section without blocking the page.
+ * Stats are synchronous, so the report renders at once. Insights and media
+ * arrive later and fill in their own sections without blocking the page.
+ * `keys` comes from useKeys: { ai: { provider, key, model }, tmdb, rpdb }.
  */
-export function useWrapped() {
+export function useWrapped(keys) {
   const [state, dispatch] = useReducer(wrappedReducer, initialState);
 
-  const fetchInsights = useCallback(async (stats, requestId) => {
-    try {
-      const { items, source } = await generateInsights(stats);
-      dispatch({ type: 'INSIGHTS_DONE', requestId, items, source });
-    } catch (err) {
-      console.warn('Insights unavailable:', err.message);
-      dispatch({ type: 'INSIGHTS_DONE', requestId, items: [], source: 'fallback' });
-    }
-  }, []);
+  const startAsync = useCallback(
+    (stats, requestId) => {
+      generateInsights(stats, keys.ai).then(({ items, source, reason }) =>
+        dispatch({ type: 'INSIGHTS_DONE', requestId, items, source, reason })
+      );
+      const ids = (stats.topRatedMovies || []).map((m) => m.id);
+      fetchMedia(ids, keys.tmdb).then(({ status, byId }) =>
+        dispatch({ type: 'MEDIA_DONE', requestId, result: status, byId })
+      );
+    },
+    [keys]
+  );
 
   const load = useCallback(
     (data) => {
@@ -37,12 +42,12 @@ export function useWrapped() {
         const stats = calculateStats(data.filter((m) => m.ratedYear === year));
         const requestId = newRequestId();
         dispatch({ type: 'LOAD', data, years, year, stats, requestId });
-        fetchInsights(stats, requestId);
+        startAsync(stats, requestId);
       } catch (err) {
         dispatch({ type: 'LOAD_FAILED', message: err.message });
       }
     },
-    [fetchInsights]
+    [startAsync]
   );
 
   const selectYear = useCallback(
@@ -52,12 +57,12 @@ export function useWrapped() {
         const stats = calculateStats(state.data.filter((m) => m.ratedYear === year));
         const requestId = newRequestId();
         dispatch({ type: 'SELECT_YEAR', year, stats, requestId });
-        fetchInsights(stats, requestId);
+        startAsync(stats, requestId);
       } catch (err) {
         dispatch({ type: 'LOAD_FAILED', message: err.message });
       }
     },
-    [state, fetchInsights]
+    [state, startAsync]
   );
 
   const reset = useCallback(() => dispatch({ type: 'RESET' }), []);

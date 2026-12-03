@@ -111,7 +111,8 @@ export const calculateStats = (data) => {
     .sort((a, b) => parseInt(b.numVotes) - parseInt(a.numVotes))
     .slice(0, 5)
     .map(m => ({ 
-      title: m.title, 
+      id: m.id,
+      title: m.title,
       votes: parseInt(m.numVotes), 
       yourRating: m.rating,
       titleType: m.titleType || 'Movie'
@@ -123,7 +124,8 @@ export const calculateStats = (data) => {
     .sort((a, b) => b.rating - a.rating)
     .slice(0, 10)
     .map(m => ({ 
-      title: m.title, 
+      id: m.id,
+      title: m.title,
       rating: m.rating, 
       imdbRating: m.imdbRating,
       titleType: m.titleType || 'Movie'

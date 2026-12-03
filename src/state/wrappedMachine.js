@@ -5,17 +5,18 @@
  * state; only the reducer changes it. This removes impossible combinations
  * such as "loading with stale stats" or "error with a report still visible".
  *
- *   idle ──LOAD──▶ ready(insights: loading) ──INSIGHTS_DONE──▶ ready(insights: done)
- *     ▲    │                │  ▲
- *     │    └─LOAD_FAILED─▶ error   └─SELECT_YEAR (new requestId, insights: loading)
- *     └──────────── RESET (from any state)
+ *   idle ──LOAD──▶ ready ──SELECT_YEAR──▶ ready (new requestId)
+ *     │              │
+ *     └─LOAD_FAILED─▶ error        RESET (from any state) ──▶ idle
  *
- * Insights are a nested machine inside `ready`:
- *   { status: 'loading', requestId }
- *   { status: 'done', requestId, items, source: 'ai' | 'fallback' }
+ * `ready` holds two nested async machines. Each starts at 'loading':
+ *   insights: { status: 'loading' }
+ *           | { status: 'done', items, source: 'ai' | 'fallback', reason? }
+ *   media:    { status: 'loading' }
+ *           | { status: 'done', result: 'off' | 'ok' | 'invalid-key' | 'error', byId }
  *
- * `requestId` makes async results safe: a late INSIGHTS_DONE for an older
- * year is ignored, so fast year switching never shows the wrong insights.
+ * `requestId` makes async results safe: a late INSIGHTS_DONE or MEDIA_DONE
+ * for an older year is ignored, so fast year switching never mixes years.
  */
 
 export const initialState = { status: 'idle' };
@@ -26,7 +27,12 @@ export const newRequestId = () => {
   return nextRequestId;
 };
 
-const loadingInsights = (requestId) => ({ status: 'loading', requestId });
+const LOADING = { status: 'loading' };
+
+export const isReportComplete = (state) =>
+  state.status === 'ready' && state.insights.status === 'done' && state.media.status === 'done';
+
+const isCurrent = (state, event) => state.status === 'ready' && state.requestId === event.requestId;
 
 export function wrappedReducer(state, event) {
   switch (event.type) {
@@ -38,7 +44,9 @@ export function wrappedReducer(state, event) {
         years: event.years,
         year: event.year,
         stats: event.stats,
-        insights: loadingInsights(event.requestId),
+        requestId: event.requestId,
+        insights: LOADING,
+        media: LOADING,
       };
 
     case 'LOAD_FAILED':
@@ -52,22 +60,23 @@ export function wrappedReducer(state, event) {
         ...state,
         year: event.year,
         stats: event.stats,
-        insights: loadingInsights(event.requestId),
+        requestId: event.requestId,
+        insights: LOADING,
+        media: LOADING,
       };
 
     case 'INSIGHTS_DONE':
-      // event: { requestId, items, source }
-      if (state.status !== 'ready') return state;
-      if (state.insights.requestId !== event.requestId) return state; // stale
+      // event: { requestId, items, source, reason? }
+      if (!isCurrent(state, event)) return state;
       return {
         ...state,
-        insights: {
-          status: 'done',
-          requestId: event.requestId,
-          items: event.items,
-          source: event.source,
-        },
+        insights: { status: 'done', items: event.items, source: event.source, reason: event.reason },
       };
+
+    case 'MEDIA_DONE':
+      // event: { requestId, result, byId }
+      if (!isCurrent(state, event)) return state;
+      return { ...state, media: { status: 'done', result: event.result, byId: event.byId } };
 
     case 'RESET':
       return initialState;
