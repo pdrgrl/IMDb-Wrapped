@@ -4,6 +4,35 @@ import GenreChart from './GenreChart';
 import RatingChart from './RatingChart';
 import './StatsSection.css';
 
+// How you compare with IMDb on the same titles (band set in statsEngine).
+const COMPARISON = {
+  'in-step': {
+    label: 'In Step with IMDb',
+    tone: 'in-step',
+    detail: 'within 0.3 points',
+    sentence: () => 'Your scores track the IMDb crowd closely.',
+  },
+  harsher: {
+    label: 'Harsher than IMDb',
+    tone: 'harsher',
+    detail: 'points below the crowd',
+    sentence: (gap) => `You score ${gap} points below the IMDb crowd on the same titles.`,
+  },
+  generous: {
+    label: 'More Generous than IMDb',
+    tone: 'generous',
+    detail: 'points above the crowd',
+    sentence: (gap) => `You score ${gap} points above the IMDb crowd on the same titles.`,
+  },
+};
+
+// Absolute scoring habit, from your own average (not compared with IMDb).
+const SCORER = {
+  Generous: 'high scorer',
+  Balanced: 'mid-range scorer',
+  Critical: 'tough scorer',
+};
+
 const StatsSection = ({ stats }) => {
   const typeEmojis = {
     'Movie': '🎥',
@@ -26,7 +55,7 @@ const StatsSection = ({ stats }) => {
       {/* Core Stats */}
       <div className="stats-grid">
         <StatCard
-          label="Total Watched"
+          label="Titles Rated"
           value={stats.totalMovies}
           icon="🎬"
         />
@@ -62,11 +91,12 @@ const StatsSection = ({ stats }) => {
             <div className="comparison-card imdb-rating">
               <div className="comparison-label">IMDb Average</div>
               <div className="comparison-value">{stats.avgImdbRating}/10</div>
+              <div className="comparison-subtitle">for the same titles</div>
             </div>
-            <div className={`comparison-card difference ${stats.harsherThanAverage ? 'harsher' : 'generous'}`}>
-              <div className="comparison-label">{stats.harsherThanAverage ? 'Harsher' : 'More Generous'}</div>
+            <div className={`comparison-card difference ${COMPARISON[stats.imdbComparison].tone}`}>
+              <div className="comparison-label">{COMPARISON[stats.imdbComparison].label}</div>
               <div className="comparison-value">{stats.ratingDifference > 0 ? '+' : ''}{stats.ratingDifference}</div>
-              <div className="comparison-subtitle">{stats.ratingTendency} Rater</div>
+              <div className="comparison-subtitle">{COMPARISON[stats.imdbComparison].detail}</div>
             </div>
           </div>
         </div>
@@ -196,11 +226,9 @@ const StatsSection = ({ stats }) => {
       <div className="rating-summary">
         <h3>📊 Your Rating Tendency</h3>
         <p className="rating-intro">
-          You're a <strong>{stats.ratingTendency}</strong> rater with an average of <strong>{stats.averageRating}/10</strong>.
-          {stats.harsherThanAverage 
-            ? ` You're ${Math.abs(stats.ratingDifference)} points harsher than IMDb's consensus.`
-            : ` You're ${Math.abs(stats.ratingDifference)} points more generous than IMDb's consensus.`
-          }
+          With an average of <strong>{stats.averageRating}/10</strong>, you are a{' '}
+          <strong>{SCORER[stats.ratingTendency] || 'mid-range scorer'}</strong>.{' '}
+          {COMPARISON[stats.imdbComparison].sentence(Math.abs(stats.ratingDifference))}
         </p>
       </div>
     </section>

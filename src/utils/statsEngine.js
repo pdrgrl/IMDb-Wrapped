@@ -17,8 +17,8 @@ export const calculateStats = (data) => {
     .sort((a, b) => a.rating - b.rating)[0];
 
   // IMDB Rating Analysis (Your Rating vs IMDb Average)
-  const imdbComparison = data.filter(m => m.imdbRating > 0);
-  const avgImdbRating = (imdbComparison.reduce((sum, m) => sum + m.imdbRating, 0) / imdbComparison.length).toFixed(1);
+  const imdbRated = data.filter(m => m.imdbRating > 0);
+  const avgImdbRating = (imdbRated.reduce((sum, m) => sum + m.imdbRating, 0) / imdbRated.length).toFixed(1);
   const ratingDifference = (averageRating - avgImdbRating).toFixed(1);
   const harsherThanAverage = ratingDifference < 0;
 
@@ -157,8 +157,26 @@ export const calculateStats = (data) => {
         [0]
     : null;
 
+  // How you compare with IMDb on the same titles. Gaps under 0.3 points
+  // are within noise, so they read as "in step".
+  const diff = parseFloat(ratingDifference) || 0;
+  const imdbComparison = Math.abs(diff) < 0.3 ? 'in-step' : diff < 0 ? 'harsher' : 'generous';
+
+  // Facts for insights that appear nowhere else in the report.
+  const biggestDisagreement =
+    imdbComparisonRows(data).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0] || null;
+  const perfectTens = data.filter(m => m.rating === 10).map(m => m.title);
+  const oldestTitle = data
+    .filter(m => m.releaseYear > 0)
+    .sort((a, b) => a.releaseYear - b.releaseYear)
+    .map(m => ({ title: m.title, releaseYear: m.releaseYear }))[0] || null;
+
   return {
     totalMovies,
+    imdbComparison,
+    biggestDisagreement,
+    perfectTens,
+    oldestTitle,
     averageRating,
     highestRated,
     lowestRated,
@@ -183,6 +201,12 @@ export const calculateStats = (data) => {
     favoriteGenreDirectorPair,
   };
 };
+
+// Titles with both ratings, and how far apart you and IMDb are.
+const imdbComparisonRows = (data) =>
+  data
+    .filter(m => m.rating > 0 && m.imdbRating > 0)
+    .map(m => ({ title: m.title, rating: m.rating, imdbRating: m.imdbRating, gap: m.rating - m.imdbRating }));
 
 const getMostCommonRating = (data) => {
   const ratingCounts = {};
@@ -223,6 +247,10 @@ const getDefaultStats = () => ({
   mostVoted: [],
   topRatedMovies: [],
   ratingTendency: 'Balanced',
+  imdbComparison: 'in-step',
+  biggestDisagreement: null,
+  perfectTens: [],
+  oldestTitle: null,
   mostCommonRating: 0,
   ratedMoviesCount: 0,
   favoriteGenreDirectorPair: null,

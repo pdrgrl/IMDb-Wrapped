@@ -68,6 +68,7 @@ export const generateCharacterRole = (stats) => {
     character: role.character,
     description: role.description,
     emoji: role.emoji,
+    reason: explainRole(stats),
   };
 };
 
@@ -146,4 +147,16 @@ const getCharacterRole = (characteristics) => {
   }
 
   return bestRole;
+};
+
+// One plain line on what the role is based on, so it never feels random.
+const explainRole = (stats) => {
+  const parts = [];
+  const topGenre = stats.topGenres?.[0]?.name;
+  if (topGenre) parts.push(`${topGenre} led your year`);
+  parts.push(`you average ${stats.averageRating}/10`);
+  if (stats.imdbComparison === 'harsher') parts.push('you score below the IMDb crowd');
+  if (stats.imdbComparison === 'generous') parts.push('you score above the IMDb crowd');
+  const last = parts.pop();
+  return `Because ${parts.length ? `${parts.join(', ')} and ${last}` : last}.`;
 };

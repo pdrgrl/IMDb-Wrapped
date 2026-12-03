@@ -97,12 +97,12 @@ const createPrompt = (stats) => {
     ? `${Math.abs(ratingDifference)} points HARSHER than IMDb average`
     : `${Math.abs(ratingDifference)} points MORE GENEROUS than IMDb average`;
 
-  return `You are a witty movie critic. Write exactly 5 detailed insights about this person's movie taste. IMPORTANT: Each insight MUST be 3-4 complete sentences. Make them witty, specific, reference actual film titles, and use **bold** for emphasis and *italics* for nuance.
+  return `You are a witty movie critic. Write exactly 5 detailed insights about this person's movie and TV taste. IMPORTANT: Each insight MUST be 3-4 complete sentences. Make them witty, specific, reference actual titles, and use **bold** for emphasis and *italics* for nuance. The report already shows these numbers, so find patterns and connections instead of restating counts. Say "titles" when the mix includes TV. Do not call the person harsh or generous unless the gap below is 0.3 points or more.
 
 Format: Start each insight with a number followed by a period (1. 2. 3. etc) then write the FULL insight.
 
 DATA:
-📊 Total movies: ${totalMovies}
+📊 Titles rated: ${totalMovies}
 ⭐ Your avg: ${averageRating}/10 | IMDb avg: ${avgImdbRating}/10 (${comparisonText})
 🎬 Top genres: ${genreList}
 🎥 Top directors: ${directorList}
@@ -156,45 +156,55 @@ const pickEmoji = (text) => {
   return '🎭';
 };
 
+// Built-in insights. Each one states a fact that appears nowhere else in
+// the report, in one or two short sentences, with no praise the numbers
+// do not support.
+const listTitles = (titles) =>
+  titles.length <= 2 ? titles.join(' and ') : `${titles.slice(0, -1).join(', ')} and ${titles[titles.length - 1]}`;
+
 const getFallbackInsights = (stats) => {
   const insights = [];
+  const d = stats.biggestDisagreement;
 
-  insights.push({
-    text: stats.hasRuntimeData
-      ? `You rated **${stats.totalMovies}** titles, about **${stats.totalHoursWatched}** hours of watching. That's **${(stats.totalHoursWatched / 24).toFixed(1)} full days** in front of a screen.`
-      : `You rated **${stats.totalMovies}** titles this year.`,
-    emoji: '🎬'
-  });
-
-  if (stats.topGenres?.[0]) {
+  if (d && Math.abs(d.gap) >= 1) {
     insights.push({
-      text: `**${stats.topGenres[0].name}** dominates your watchlist with **${stats.topGenres[0].count}** films. This demonstrates a strong, consistent preference for the storytelling approaches and themes that define this category. You've clearly found a niche that speaks to your viewing preferences.`,
-      emoji: '🎯'
+      text:
+        d.gap < 0
+          ? `Your biggest split with IMDb: **${d.title}**. You gave it **${d.rating}**, the crowd gives it **${d.imdbRating}**.`
+          : `Your biggest split with IMDb: **${d.title}**. You gave it **${d.rating}**, the crowd only **${d.imdbRating}**.`,
+      emoji: '🎯',
     });
   }
 
-  if (stats.harsherThanAverage !== undefined) {
-    const msg = stats.harsherThanAverage
-      ? `You're a **tough critic** - rating films **${Math.abs(stats.ratingDifference)}** points lower than the IMDb average. You have exacting standards and aren't afraid to penalize films that don't meet your expectations. Your low ratings are hard-earned badges of honor for truly great films.`
-      : `You're **more generous** than most viewers - your ratings average **${Math.abs(stats.ratingDifference)}** points higher than IMDb. You appreciate the art and effort in filmmaking, often finding value in films that others might overlook. This generosity doesn't mean low standards; it means you understand nuance.`;
+  const tens = stats.perfectTens || [];
+  if (tens.length > 0) {
     insights.push({
-      text: msg,
-      emoji: '⭐'
+      text:
+        tens.length === 1
+          ? `One perfect 10 this year: **${tens[0]}**.`
+          : `**${tens.length}** perfect 10s this year: ${listTitles(tens.slice(0, 4).map((t) => `*${t}*`))}${tens.length > 4 ? ' and more' : ''}.`,
+      emoji: '⭐',
     });
   }
 
-  if (stats.topDirectors?.[0]) {
+  const pair = stats.favoriteGenreDirectorPair;
+  if (pair && pair[1] >= 2) {
+    const [director, genre] = pair[0].split('|');
     insights.push({
-      text: `**${stats.topDirectors[0].name}** is your clear favorite director with **${stats.topDirectors[0].count}** films in your watchlist. You're drawn to their distinctive style and recurring themes. This loyalty to a filmmaker shows you appreciate auteur-driven cinema and consistent vision.`,
-      emoji: '🎥'
+      text: `Your most repeated pairing: **${director}** and **${genre}**, **${pair[1]}** titles.`,
+      emoji: '🎥',
     });
   }
 
-  if (stats.ratingTendency) {
+  if (stats.oldestTitle) {
     insights.push({
-      text: `Your *${stats.ratingTendency.toLowerCase()}* rating tendency manifests in an average score of **${stats.averageRating}/10**. This pattern reveals your overall approach to evaluating films and reflects your consistent viewing preferences over time. You're predictable in the best way - your ratings tell a coherent story.`,
-      emoji: '📊'
+      text: `Your oldest pick came out in **${stats.oldestTitle.releaseYear}**: *${stats.oldestTitle.title}*.`,
+      emoji: '📅',
     });
+  }
+
+  if (insights.length === 0) {
+    insights.push({ text: `You rated **${stats.totalMovies}** titles this year.`, emoji: '🎬' });
   }
 
   return insights.slice(0, 5);

@@ -8,8 +8,8 @@ import './ExportMenu.css';
  *   { status: 'exporting', format }
  *   { status: 'done', format }        -> back to idle after 3s
  *   { status: 'failed', message }     -> stays until the next export
- * Exports wait until `ready` (insights loaded), so a capture never shows a
- * half-built report.
+ * Exports wait until `ready` (insights and media loaded), so a capture never
+ * shows a half-built report. `pending` names what is still loading.
  */
 const EXPORTERS = {
   image: { run: exportAsImage, ext: 'png', label: 'PNG' },
@@ -28,7 +28,7 @@ const exportErrorMessage = (error) => {
   return 'Something went wrong while creating the file. Try again.';
 };
 
-const ExportMenu = ({ year, ready = true }) => {
+const ExportMenu = ({ year, ready = true, pending = [] }) => {
   const [exp, setExp] = useState({ status: 'idle' });
 
   useEffect(() => {
@@ -107,7 +107,11 @@ const ExportMenu = ({ year, ready = true }) => {
       </div>
 
       <div role="status" aria-live="polite">
-        {!ready && <p className="export-hint">Image and PDF unlock when your insights finish.</p>}
+        {!ready && (
+          <p className="export-hint">
+            Image and PDF unlock when your {pending.length ? pending.join(' and ') : 'report'} finish loading.
+          </p>
+        )}
         {exp.status === 'done' && (
           <div className="status-message success">✓ Exported as {EXPORTERS[exp.format].label}!</div>
         )}

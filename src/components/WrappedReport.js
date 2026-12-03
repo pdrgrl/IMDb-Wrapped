@@ -22,6 +22,12 @@ const WrappedReport = ({ report, rpdbKey }) => {
     return hit ? media.byId[hit.id].backdrop : null;
   }, [media, stats]);
 
+  // What the report is still loading, named for the export hint.
+  const pending = [
+    insights.status !== 'done' && 'insights',
+    media.status !== 'done' && 'poster data',
+  ].filter(Boolean);
+
   return (
     <div id="wrapped-report" className="wrapped-report">
       <div
@@ -38,8 +44,9 @@ const WrappedReport = ({ report, rpdbKey }) => {
             <div className="character-role">
               <span className="role-emoji">{characterRole.emoji}</span>
               <div className="role-content">
-                <h3 className="role-name">You're {characterRole.character}</h3>
+                <h3 className="role-name">You're {characterRole.role.replace(/^The /, 'the ')}</h3>
                 <p className="role-description">{characterRole.description}</p>
+                <p className="role-reason">{characterRole.reason}</p>
               </div>
             </div>
           </div>
@@ -49,7 +56,7 @@ const WrappedReport = ({ report, rpdbKey }) => {
       <PosterWall movies={stats.topRatedMovies} rpdbKey={rpdbKey} media={media} />
       <StatsSection stats={stats} />
       <InsightsSection insights={insights} />
-      <ExportMenu year={year} ready={isReportComplete(report)} />
+      <ExportMenu year={year} ready={isReportComplete(report)} pending={pending} />
     </div>
   );
 };
