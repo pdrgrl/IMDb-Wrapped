@@ -55,7 +55,7 @@ test('favourites leave out episodes; score ties go to the newest rated', () => {
   expect(ranked).toEqual(['Perfect', 'Newer', 'Older']);
 });
 
-test('one favourites row per type group with 5+ ratings, newest rated first', () => {
+test('one favourites row per type group with 5+ ratings, by score then newest rated', () => {
   const films = ['A', 'B', 'C', 'D'].map((x, i) => t(`Film ${x}`, { rating: 8 + (i % 3), dateRated: `2026-0${i + 1}-01` }));
   const tvFilm = t('TV Film', { titleType: 'TV Movie', rating: 6 });
   const series = [t('Series', { titleType: 'TV Series', rating: 9 }), t('Mini', { titleType: 'TV Mini Series', rating: 10 })];
@@ -65,7 +65,8 @@ test('one favourites row per type group with 5+ ratings, newest rated first', ()
     ['films', 5],
     ['episodes', 5],
   ]);
-  expect(groups[0].titles.map((m) => m.title)).toEqual(['Film D', 'Film C', 'Film B', 'Film A']);
+  // scores: A 8, B 9, C 10, D 8; D was rated after A
+  expect(groups[0].titles.map((m) => m.title)).toEqual(['Film C', 'Film B', 'Film D', 'Film A']);
   expect(groups[1].titles[0].title).toBe('Show: E5');
 });
 

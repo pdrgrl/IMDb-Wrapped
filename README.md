@@ -26,7 +26,7 @@ the browser. On a phone, Post opens the share sheet.
 | ![Your role and favourite films](docs/screenshots/report-favourites.jpg) | ![The numbers, genres, scores, directors and decades](docs/screenshots/report-numbers.jpg) |
 
 - **Your favourites:** one row per title type you rated 5 or more of (films,
-  series, episodes, shorts...), newest rated first.
+  series, episodes, shorts...), highest score first, then newest rated.
 - **The numbers:** titles, your average, IMDb's average and the gap, deep cuts
   (titles under 10,000 votes), hours watched.
 - **Genres and scores**, **Directors and decades**.

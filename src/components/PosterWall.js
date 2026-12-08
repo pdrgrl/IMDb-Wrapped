@@ -70,8 +70,8 @@ const MEDIA_NOTES = {
 
 /**
  * Favourites from statsEngine.favouriteGroups: one row per type group with
- * 5+ ratings this year (films, series, episodes...), newest rated first.
- * No rank numbers: most favourites share a score.
+ * 5+ ratings this year (films, series, episodes...), highest score first,
+ * then newest rated. No rank numbers: most favourites share a score.
  */
 const PosterWall = ({ groups, rpdbKey, media }) => {
   if (!groups?.length) return null;
@@ -83,7 +83,7 @@ const PosterWall = ({ groups, rpdbKey, media }) => {
       <h2 id="poster-wall-title" className="section-title">
         Your favourites
       </h2>
-      <p className="block-intro">Your highest scores this year, newest first.</p>
+      <p className="block-intro">Your highest scores this year. Ties go to the newest rated.</p>
       {groups.map((g) => (
         <Group key={g.key} heading={g.label} titles={g.titles} rpdbKey={rpdbKey} byId={byId} />
       ))}

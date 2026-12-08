@@ -69,7 +69,7 @@ export const MIN_GROUP = 5;
 /**
  * Favourites per type group (films, series, episodes, shorts...): only groups
  * with MIN_GROUP+ ratings this year. In each, up to 10 titles scored 8+,
- * picked by score (ties to the newest rated) and shown newest rated first.
+ * highest score first, then newest rated.
  */
 export const favouriteGroups = (titles) =>
   TYPE_GROUPS.map((g) => {
@@ -77,8 +77,7 @@ export const favouriteGroups = (titles) =>
     const picked = inGroup
       .filter((m) => m.rating >= 8)
       .sort((a, b) => b.rating - a.rating || (b.dateRated || '').localeCompare(a.dateRated || ''))
-      .slice(0, 10)
-      .sort((a, b) => (b.dateRated || '').localeCompare(a.dateRated || ''));
+      .slice(0, 10);
     return { key: g.key, label: g.label, count: inGroup.length, titles: picked };
   }).filter((g) => g.count >= MIN_GROUP && g.titles.length > 0);
 

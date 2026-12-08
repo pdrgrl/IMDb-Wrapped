@@ -1,4 +1,4 @@
-/* One row of five, equal size: the order is by date, not rank. */
+/* One row of five, equal size: most favourites tie on score. */
 .poster-grid {
   list-style: none;
   margin: 0 0 8px;
