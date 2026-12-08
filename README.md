@@ -95,5 +95,7 @@ Archivo (self-hosted). AI calls go straight from the browser to the provider.
 
 MIT.
 
+Not affiliated with or endorsed by IMDb. IMDb is a trademark of IMDb.com, Inc.
+
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 Posters by [RPDb](https://ratingposterdb.com).

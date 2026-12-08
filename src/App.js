@@ -155,6 +155,7 @@ function App() {
         </main>
 
         <footer className="app-footer">
+          <p>Not affiliated with or endorsed by IMDb.</p>
           <p>{TMDB_ATTRIBUTION}</p>
           <p>
             Posters by{' '}
